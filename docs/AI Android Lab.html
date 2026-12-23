@@ -1,0 +1,2286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Android Lab · Kotlin team workshop</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400..700&family=Inter:wght@400;600&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+:root{
+  --ink:#14213D; --navy:#0F1B2D; --navy2:#172A42; --navy3:#1B3150; --line:#DEDBD0; --paper:#F6F5F0; --card:#FFFFFC;
+  --green:#3DDC84; --green-d:#157347; --mint:#DFF5E8; --mint-ink:#0F5C38; --body:#3E4A5C; --soft:#C9D6E3; --red:#A33A3A;
+  --head:'Space Grotesk', Arial, sans-serif; --text:'Inter', Arial, sans-serif; --mono:'JetBrains Mono', 'Courier New', monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#0B1422;font-family:var(--text);color:var(--ink);overflow:hidden}
+button{font-family:var(--text);cursor:pointer}
+/* ---------- top bar ---------- */
+#bar{position:fixed;top:0;left:0;right:0;height:52px;display:flex;align-items:center;gap:8px;padding:0 14px;background:#0B1422;border-bottom:1px solid #1E2E45;z-index:20;color:#C9D6E3}
+#bar .title{font-family:var(--head);font-weight:700;color:#F6F5F0;margin-right:auto;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#bar .title span{color:var(--green)}
+.tb{background:#15243A;border:1px solid #24395A;color:#E6EDF3;border-radius:8px;height:34px;padding:0 12px;font-size:14px;display:inline-flex;align-items:center;gap:6px}
+.tb:hover{background:#1C2F4C}
+.tb.on{background:var(--green);color:var(--navy);border-color:var(--green)}
+.tb .badge{background:var(--green);color:var(--navy);border-radius:10px;padding:0 7px;font-size:12px;font-weight:700}
+.tb.on .badge{background:var(--navy);color:var(--green)}
+#counter{font-variant-numeric:tabular-nums;font-size:14px;min-width:64px;text-align:center}
+/* ---------- stage ---------- */
+#viewport{position:fixed;top:52px;left:0;right:0;bottom:56px;display:flex;align-items:center;justify-content:center}
+#stage{width:1920px;height:1080px;position:relative;transform-origin:center center;flex:none}
+.slide{position:absolute;inset:0;padding:110px 128px;display:none;flex-direction:column;gap:36px;background:var(--paper);color:var(--ink);border-radius:6px;overflow:hidden}
+.slide.active{display:flex;animation:fade .35s ease-out}
+@keyframes fade{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.slide.dark{background:var(--navy);color:#F6F5F0}
+.slide.accent{background:var(--green);color:var(--navy)}
+.slide aside.notes{display:none}
+h1,h2,h3{font-family:var(--head);margin:0}
+h1{font-size:116px;line-height:1.02;letter-spacing:-.02em}
+h2{font-size:68px;line-height:1.08;letter-spacing:-.01em}
+h3{font-size:34px;line-height:1.2}
+p{margin:0;font-size:28px;line-height:1.42}
+.eyebrow{font-size:24px;letter-spacing:.14em;text-transform:uppercase;font-weight:600;color:var(--green-d)}
+.dark .eyebrow{color:var(--green)} .accent .eyebrow{color:var(--navy)}
+.lead{font-size:40px;line-height:1.3;color:var(--body)} .dark .lead{color:var(--soft)}
+.small{font-size:26px;color:#4A5568} .dark .small{color:#AFC0D1}
+.head{display:flex;flex-direction:column;gap:22px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:32px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:32px}
+.card{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:34px;display:flex;flex-direction:column;gap:14px}
+.card p{font-size:27px;color:var(--body)} .card p b{color:var(--ink)}
+.card .tag{font-size:22px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--green-d)}
+.dark .card{background:var(--navy2);border-color:#2A4361} .dark .card p{color:var(--soft)} .dark .card p b{color:#F6F5F0} .dark .card .tag{color:var(--green)}
+.accent .card{border-color:var(--navy)} .accent .card .tag{color:var(--mint-ink)}
+table{border-collapse:collapse;width:100%}
+th{font-family:var(--head);font-size:24px;text-align:left;padding:13px 22px;background:var(--navy);color:#F6F5F0}
+td{font-size:25px;line-height:1.35;padding:11px 22px;border-bottom:2px solid var(--line);color:var(--body);vertical-align:top}
+td b{color:var(--ink)}
+/* lab layout */
+.labgrid{display:grid;grid-template-columns:700px 1fr;gap:48px;flex:1;min-height:0;align-items:start}
+.slist{display:flex;flex-direction:column;gap:20px}
+.srow{display:flex;gap:18px;align-items:flex-start}
+.srow .k{flex:0 0 50px;height:50px;border-radius:25px;background:var(--mint);color:var(--mint-ink);font-family:var(--head);font-size:24px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.srow .t{font-size:26px;line-height:1.4;color:var(--body)} .srow .t b{color:var(--ink)}
+.dark .srow .k{background:#1F4D3A;color:#8BF0B9} .dark .srow .t{color:var(--soft)} .dark .srow .t b{color:#F6F5F0}
+.rcol{display:flex;flex-direction:column;gap:22px;min-width:0}
+.donebar{display:flex;gap:20px;align-items:center;background:var(--mint);border-radius:16px;padding:18px 26px}
+.donebar p{font-size:26px;color:#0F3D28} .donebar .dk{font-weight:700;letter-spacing:.08em;text-transform:uppercase;font-size:22px;color:var(--mint-ink);flex:none}
+.dark .donebar{background:#1F4D3A} .dark .donebar p{color:#E3F7EC} .dark .donebar .dk{color:#8BF0B9}
+/* prompt boxes */
+.prompt{position:relative;background:var(--navy);color:#E6EDF3;border-radius:16px;border:2px solid transparent}
+.dark .prompt{background:var(--navy3);border-color:#2A4361}
+.prompt .ph{display:flex;align-items:center;gap:10px;padding:14px 18px 0 26px}
+.prompt .pl{font-size:20px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--green);margin-right:auto}
+.prompt pre{margin:0;padding:14px 26px 24px;font-family:var(--mono);font-size:22px;line-height:1.5;white-space:pre-wrap;word-break:break-word;outline:none}
+.prompt pre[contenteditable="true"]{background:#0A1220;border-radius:0 0 14px 14px;box-shadow:inset 0 0 0 2px var(--green)}
+.pbtn{display:inline-flex;align-items:center;gap:8px;height:42px;padding:0 16px;border-radius:10px;border:1px solid #33507A;background:#16263D;color:#E6EDF3;font-size:19px;font-weight:600}
+.pbtn:hover{background:#21385A}
+.pbtn.ok{background:var(--green);color:var(--navy);border-color:var(--green)}
+.pbtn svg{width:20px;height:20px}
+.code{font-family:var(--mono);background:var(--navy3);color:#E6EDF3;border:2px solid #2A4361;border-radius:16px;padding:28px 34px;font-size:21px;line-height:1.5;white-space:pre;overflow:hidden}
+.code .k{color:var(--green)} .code .c{color:#8FA3B8}
+/* part dividers + loop */
+.slide.part{background:var(--navy);color:#F6F5F0;justify-content:center;gap:28px}
+.part .pnum{font-family:var(--head);font-size:220px;font-weight:700;line-height:.9;color:var(--green)}
+.part .plist{display:flex;gap:16px;flex-wrap:wrap;max-width:1600px}
+.part .plist span{font-size:26px;border:2px solid #2A4361;border-radius:999px;padding:8px 22px;color:var(--soft)}
+.loop{display:flex;align-items:stretch;gap:14px}
+.loop .lstep{flex:1;background:var(--navy2);border:2px solid #2A4361;border-radius:18px;padding:24px;display:flex;flex-direction:column;gap:8px}
+.loop .lstep .n{font-family:var(--head);font-size:22px;font-weight:700;color:var(--green);letter-spacing:.06em;text-transform:uppercase}
+.loop .lstep p{font-size:25px;color:var(--soft)}
+.loop .arr{align-self:center;font-family:var(--head);font-size:40px;color:var(--green)}
+.vs td:first-child{width:300px}
+.prompt.codey pre{font-size:19px;line-height:1.45;max-height:700px;overflow:auto}
+.prompt.codey pre::-webkit-scrollbar{width:10px}.prompt.codey pre::-webkit-scrollbar-thumb{background:#33507A;border-radius:5px}
+/* ---------- bottom nav ---------- */
+#nav{position:fixed;left:0;right:0;bottom:0;height:56px;display:flex;align-items:center;gap:10px;padding:0 14px;background:#0B1422;border-top:1px solid #1E2E45;z-index:20}
+#progress{flex:1;height:6px;background:#1C2B42;border-radius:3px;overflow:hidden}
+#progress div{height:100%;background:var(--green);width:0;transition:width .3s}
+#notesbox{position:fixed;left:14px;right:14px;bottom:64px;max-height:28vh;overflow:auto;background:#FFFCEB;color:#3A3220;border-radius:12px;padding:14px 18px;font-size:15px;line-height:1.5;z-index:15;display:none;box-shadow:0 8px 30px rgba(0,0,0,.4)}
+#notesbox.show{display:block}
+#notesbox b{display:block;margin-bottom:4px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#8A6D1D}
+/* ---------- drawer ---------- */
+table.tight th{padding:10px 22px} table.tight td{padding:9px 22px;border-bottom-color:#2A4361}
+#drawer.wide{width:min(820px,100vw)}
+.tk{background:#fff;border:1px solid var(--line);border-radius:12px}
+.tk>summary{list-style:none;cursor:pointer;padding:12px 14px;display:flex;gap:10px;align-items:center}
+.tk>summary::-webkit-details-marker{display:none}
+.tk .lv{flex:none;font-family:var(--head);font-weight:700;font-size:12px;background:var(--navy);color:var(--green);border-radius:6px;padding:3px 8px}
+.tk .tt{font-family:var(--head);font-weight:700;font-size:15px;flex:1}
+.tk .tm{font-size:12px;color:#6B7280;white-space:nowrap}
+.tk .pc{font-size:12px;font-weight:700;color:var(--mint-ink);background:var(--mint);border-radius:6px;padding:2px 7px}
+.tk .pc.full{background:var(--green);color:var(--navy)}
+.tk .bd{padding:0 14px 14px;display:flex;flex-direction:column;gap:10px;font-size:13.5px;line-height:1.5;color:var(--body)}
+.tk .bd h6{margin:6px 0 0;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--green-d)}
+.tk label.ck{display:flex;gap:8px;align-items:flex-start;cursor:pointer}
+.tk label.ck input{margin-top:3px;accent-color:#157347}
+.tk label.ck.on span{text-decoration:line-through;color:#9AA3AF}
+.tk .cb{border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.tk .cb .ch{display:flex;align-items:center;gap:6px;padding:6px 8px;background:#F3F2EC;font-size:12px;font-weight:700}
+.tk .cb .ch span{margin-right:auto;font-family:var(--mono)}
+.tk .cb pre{margin:0;padding:10px 12px;font-family:var(--mono);font-size:12px;line-height:1.5;background:var(--navy);color:#E6EDF3;max-height:320px;overflow:auto;white-space:pre}
+.tk .done{background:var(--mint);color:#0F3D28;border-radius:8px;padding:8px 10px}
+.tkprog{height:8px;background:#E4E1D6;border-radius:4px;overflow:hidden}.tkprog div{height:100%;background:var(--green-d);transition:width .3s}
+#drawer{position:fixed;top:52px;right:0;bottom:56px;width:min(560px,100vw);background:#F6F5F0;color:var(--ink);z-index:30;transform:translateX(100%);transition:transform .25s ease;display:flex;flex-direction:column;box-shadow:-10px 0 40px rgba(0,0,0,.35)}
+#drawer.open{transform:none}
+#drawer header{display:flex;align-items:center;gap:8px;padding:14px 16px;border-bottom:1px solid var(--line);background:#fff}
+#drawer header h4{margin:0 auto 0 0;font-family:var(--head);font-size:20px}
+#drawer .tabs{display:flex;gap:6px;padding:10px 16px 0}
+#drawer .tab{border:1px solid var(--line);background:#fff;border-radius:8px 8px 0 0;padding:8px 14px;font-size:14px;font-weight:600;color:var(--body)}
+#drawer .tab.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+#dbody{flex:1;overflow:auto;padding:14px 16px 24px;display:flex;flex-direction:column;gap:12px;border-top:1px solid var(--line)}
+.dbtn{border:1px solid #C9C5B8;background:#fff;border-radius:8px;height:32px;padding:0 10px;font-size:13px;font-weight:600;color:var(--ink);display:inline-flex;align-items:center;gap:6px}
+.dbtn:hover{background:var(--mint)}
+.dbtn.pri{background:var(--navy);color:#fff;border-color:var(--navy)}
+.dbtn.danger{color:var(--red)}
+.item{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.item .meta{display:flex;gap:8px;align-items:center;font-size:12px;color:#6B7280;flex-wrap:wrap}
+.item .meta .lab{background:var(--mint);color:var(--mint-ink);border-radius:6px;padding:2px 8px;font-weight:700}
+.item pre{margin:0;font-family:var(--mono);font-size:12.5px;line-height:1.5;white-space:pre-wrap;word-break:break-word;background:#F3F2EC;border-radius:8px;padding:10px;max-height:220px;overflow:auto}
+.item .acts{display:flex;gap:6px;flex-wrap:wrap}
+.item h5{margin:0;font-family:var(--head);font-size:16px}
+.item .desc{font-size:13px;color:var(--body);line-height:1.45}
+.hint{font-size:13px;color:#4A5568;line-height:1.5;background:#fff;border:1px dashed #C9C5B8;border-radius:10px;padding:10px 12px}
+.hint code{font-family:var(--mono);font-size:12px;background:#F3F2EC;padding:1px 5px;border-radius:4px}
+input.f,textarea.f{width:100%;border:1px solid #C9C5B8;border-radius:8px;padding:8px 10px;font-family:var(--text);font-size:14px;background:#fff;color:var(--ink)}
+textarea.f{font-family:var(--mono);font-size:12.5px;min-height:150px;resize:vertical}
+label.fl{font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:#4A5568}
+.empty{font-size:14px;color:#6B7280;text-align:center;padding:30px 10px}
+#toast{position:fixed;left:50%;bottom:76px;transform:translateX(-50%) translateY(20px);background:var(--green);color:var(--navy);font-weight:700;padding:10px 18px;border-radius:10px;opacity:0;transition:.2s;z-index:50;pointer-events:none;font-size:14px}
+#toast.show{opacity:1;transform:translateX(-50%)}
+.kbd{font-family:var(--mono);font-size:12px;background:#1C2B42;border:1px solid #2A4361;border-radius:4px;padding:1px 5px;color:#C9D6E3}
+@media (max-width:760px){#bar .title{display:none}.tb .lbl{display:none}}
+</style>
+</head>
+<body>
+
+<div id="bar">
+  <div class="title">AI Android Lab · <span>ShopLite</span></div>
+  <button class="tb" data-panel="library" title="All prompts in this workshop">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/></svg><span class="lbl">Prompts</span></button>
+  <button class="tb" data-panel="history" title="Prompts you copied">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span class="lbl">History</span> <span class="badge" id="histCount">0</span></button>
+  <button class="tb" data-panel="tasks" title="Agent build track: hands-on tasks">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/></svg><span class="lbl">Tasks</span> <span class="badge" id="taskCount">0%</span></button>
+  <button class="tb" data-panel="skills" title="SKILL.md files for agents">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l3 7h7l-5.5 4 2 7-6.5-4.5L5.5 20l2-7L2 9h7z"/></svg><span class="lbl">Skills</span></button>
+  <button class="tb" id="notesBtn" title="Facilitator notes (N)">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16v12H8l-4 4z"/></svg><span class="lbl">Notes</span></button>
+  <button class="tb" id="fsBtn" title="Full screen (F)">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+</div>
+
+<div id="viewport"><div id="stage">
+
+<!-- 1 COVER -->
+<section class="slide dark" data-title="Cover" style="justify-content:space-between">
+  <p class="eyebrow">Kotlin / Android team · hands-on AI lab</p>
+  <div class="head" style="gap:36px">
+    <h1>Get more out of the<br>AI tools we already use</h1>
+    <p class="lead" style="max-width:1400px">Eight labs and a capstone on one sample app: Cursor, Claude Code, Antigravity, Stitch, Nano Banana, Flow and Google AI Studio, with JUnit, Mockito and Espresso tests we trust.</p>
+  </div>
+  <div style="display:flex;justify-content:space-between;align-items:flex-end">
+    <p class="small">About 4.5 hours with a break · laptops open · work in pairs · every prompt has a copy button</p>
+    <p class="small">[Facilitator name] · [Date]</p>
+  </div>
+  <aside class="notes">Set the tone: not a tools tour. Everyone already has these tools; today we practise using them well. Show the top bar: Prompts (every prompt in one place), History (everything you copied, saved in this browser), Skills (SKILL.md files to drop into the repo). Pairs: one drives the agent, one reviews every diff, swap each lab.</aside>
+</section>
+
+<!-- 2 AGENDA -->
+<section class="slide" data-title="Three parts">
+  <div class="head"><p class="eyebrow">The day</p><h2>Three parts: understand, practise, build your own</h2></div>
+  <div class="grid3" style="flex:1">
+    <div class="card"><p class="tag">Part 1 · 75 min</p><h3>AI fundamentals</h3>
+      <p>What agents and agentic AI are. Workflows vs agents. Bedrock, Microsoft Foundry, Foundry Local, LangChain, LangGraph. Vibe coding vs agentic engineering.</p></div>
+    <div class="card"><p class="tag">Part 2 · about 4 h</p><h3>AI in Android development</h3>
+      <p>Eight hands-on labs on the ShopLite sample app with Cursor, Claude Code, Antigravity, Stitch, Nano Banana, Flow and AI Studio, plus a capstone.</p></div>
+    <div class="card"><p class="tag">Part 3 · 2 h</p><h3>Build your own</h3>
+      <p>Teams design and build a workflow, an agent and a skill for a real pain point in our Android work, then demo and pick what to adopt.</p></div>
+  </div>
+  <p class="small">Run it as one full day, or as three sessions in one week.</p>
+  <aside class="notes">Three sessions in one week tends to work better than one long day: people try things between sessions and bring questions back. Part 2 labs can drop lab 8, then lab 7, if time is short; never drop the capstone or Part 3.</aside>
+</section>
+
+<!-- 3 SETUP -->
+<section class="slide" data-title="Setup">
+  <div class="head"><p class="eyebrow">Send a day ahead · check in 15 min</p><h2>Setup checklist</h2></div>
+  <div class="grid2" style="flex:1">
+    <div class="card"><p class="tag">On every laptop</p>
+      <p><b>Android Studio</b> with an emulator (API 34+). <b>Android CLI:</b> run <b>android init</b>.</p>
+      <p><b>Cursor</b>, <b>Claude Code</b> and <b>Antigravity</b> signed in with company accounts.</p>
+      <p><b>Stitch</b>, <b>Flow</b> and <b>Google AI Studio</b> open in the browser.</p>
+      <p><b>For Part 3:</b> Python 3.11+, <b>Foundry Local</b> installed, and one cloud model key (team account).</p></div>
+    <div class="card"><p class="tag">Repo</p>
+      <p>Clone <b>ShopLite</b> and check out your pair’s branch: <b>lab/pair-[n]</b>.</p>
+      <p>Run <b>./gradlew assembleDebug test</b> once. It must build; some tests are meant to fail.</p>
+      <p>Open the app on the emulator and add one item to the cart.</p>
+      <p>Repo link: <b>[link]</b></p></div>
+  </div>
+  <div class="donebar"><p class="dk">Ready when</p><p>The app runs on your emulator and every agent can see the repo.</p></div>
+  <aside class="notes">Send this checklist a day ahead. Most lab time is lost to sign-ins and emulators, not to the AI. Have one spare laptop ready.</aside>
+</section>
+
+<!-- ================= PART 1 ================= -->
+<section class="slide part" data-title="Part 1 · Fundamentals">
+  <p class="pnum">1</p>
+  <h1>AI fundamentals</h1>
+  <div class="plist"><span>What an agent is</span><span>Workflows vs agents</span><span>Building blocks</span><span>Bedrock · Foundry · Foundry Local</span><span>LangChain · LangGraph</span><span>Vibe coding vs agentic engineering</span></div>
+  <aside class="notes">75 minutes. Keep it concrete: every concept gets an Android example, and Part 3 uses all of it.</aside>
+</section>
+
+<section class="slide dark" data-title="What is an agent">
+  <div class="head"><p class="eyebrow">Part 1 · concepts</p><h2>An agent is a model working in a loop, with tools</h2></div>
+  <div class="loop">
+    <div class="lstep"><p class="n">1 · Goal</p><p>“Make the cart tests pass.”</p></div><p class="arr">→</p>
+    <div class="lstep"><p class="n">2 · Plan</p><p>Model decides the next step.</p></div><p class="arr">→</p>
+    <div class="lstep"><p class="n">3 · Act</p><p>Calls a tool: read file, run Gradle, edit code.</p></div><p class="arr">→</p>
+    <div class="lstep"><p class="n">4 · Observe</p><p>Reads the result: test output, errors.</p></div><p class="arr">→</p>
+    <div class="lstep"><p class="n">5 · Done?</p><p>If not, loop back to 2. If yes, report.</p></div>
+  </div>
+  <div class="grid3" style="flex:1">
+    <div class="card"><p class="tag">Chatbot</p><p>Answers once. You copy code out and run it yourself.</p></div>
+    <div class="card"><p class="tag">Agent</p><p>Takes actions, checks results and keeps going until the goal is met. Claude Code, Antigravity and Cursor’s agent are all this.</p></div>
+    <div class="card"><p class="tag">Agentic AI</p><p>Systems built from agents and workflows that work toward goals with some autonomy, with humans at the checkpoints that matter.</p></div>
+  </div>
+  <aside class="notes">Ask the room: when Claude Code ran Gradle and fixed its own compile error, which step of the loop was that? (Act, then Observe, then Plan again.) That loop is the whole idea; everything else is tools, context and guardrails around it.</aside>
+</section>
+
+<section class="slide" data-title="Workflow vs agent">
+  <div class="head"><p class="eyebrow">Part 1 · concepts</p><h2>Workflow or agent? Who decides the next step</h2></div>
+  <div class="grid2" style="flex:1">
+    <div class="card"><p class="tag">Workflow · you decide the steps</p>
+      <p>Steps are fixed in code; the model fills in each one.</p>
+      <p><b>Good:</b> predictable, cheap, easy to test.</p>
+      <p><b>Android example:</b> crash triage. Stack trace → find module → diagnose → draft ticket.</p></div>
+    <div class="card"><p class="tag">Agent · the model decides the steps</p>
+      <p>The model chooses tools and order until the goal is met.</p>
+      <p><b>Good:</b> handles the unknown. <b>Cost:</b> slower, pricier, needs guardrails.</p>
+      <p><b>Android example:</b> “The release build fails on CI, fix it.”</p></div>
+  </div>
+  <div class="donebar"><p class="dk">Rule</p><p>Start with a workflow. Add agency only to the steps you can’t know in advance.</p></div>
+  <aside class="notes">Most useful team automations are workflows with one or two agent steps inside. In Part 3, task 2 is a workflow and task 3 is an agent, so people feel the difference.</aside>
+</section>
+
+<section class="slide dark" data-title="Building blocks">
+  <div class="head"><p class="eyebrow">Part 1 · concepts</p><h2>Six building blocks of every agent</h2></div>
+  <div class="grid3" style="flex:1">
+    <div class="card"><p class="tag">1 · Model</p><p>The reasoning engine: Claude, Gemini, GPT, or a local model. Pick by task, cost and privacy.</p></div>
+    <div class="card"><p class="tag">2 · Tools + MCP</p><p>What it can do: read files, run Gradle, call Jira. MCP is the standard plug for adding tools.</p></div>
+    <div class="card"><p class="tag">3 · Context</p><p>What it knows: AGENTS.md, skills, docs, retrieved code (RAG).</p></div>
+    <div class="card"><p class="tag">4 · Memory</p><p>What it remembers: this session’s state, and facts kept across sessions.</p></div>
+    <div class="card"><p class="tag">5 · Human checkpoints</p><p>Where it must stop and ask: approve a plan, merge a PR, send a message.</p></div>
+    <div class="card"><p class="tag">6 · Evals + tracing</p><p>How you know it works: test cases, logs of every step, cost per run.</p></div>
+  </div>
+  <aside class="notes">Map today’s tools onto these: AGENTS.md and skills are context; Android CLI is tools; plan mode is a human checkpoint; the lab “done when” checks are tiny evals.</aside>
+</section>
+
+<section class="slide" data-title="Platforms">
+  <div class="head"><p class="eyebrow">Part 1 · platforms</p><h2>Where agents get built and run</h2></div>
+  <table>
+    <tr><th style="width:400px">Platform</th><th>What it is</th><th style="width:470px">Reach for it when</th></tr>
+    <tr><td><b>Amazon Bedrock + AgentCore</b></td><td>Many models through one AWS API. AgentCore runs, secures and monitors agents built with any framework and any model.</td><td>The product or data already lives on AWS</td></tr>
+    <tr><td><b>Microsoft Foundry</b></td><td>Azure’s model catalogue (incl. Claude) and Agent Service: hosted agents, tools, memory, publish to Teams and Microsoft 365 Copilot.</td><td>The company runs on Azure and Microsoft 365</td></tr>
+    <tr><td><b>Foundry Local</b></td><td>Runs models on your own laptop with an API that mirrors the cloud. Windows, macOS (Apple Silicon), Linux.</td><td>Private code, offline work, free experiments</td></tr>
+    <tr><td><b>LangChain</b></td><td>Open-source library. <b>create_agent</b>: model + tools + prompt in a few lines, any provider.</td><td>You want an agent running fast</td></tr>
+    <tr><td><b>LangGraph</b></td><td>Open-source runtime under LangChain: steps as a graph, with state, persistence and human-in-the-loop.</td><td>You need a custom, controllable workflow</td></tr>
+  </table>
+  <aside class="notes">Point: these are layers, not competitors. LangChain/LangGraph is how you write the agent; Bedrock/AgentCore or Foundry is where you can host it in the cloud; Foundry Local is where you run models privately. LangChain 1.0 and LangGraph 1.0 shipped in Oct 2025; create_agent replaced LangGraph’s create_react_agent. AWS closed the original Bedrock Agents (now “Classic”) to new customers in July 2026, so new AWS work should start on AgentCore. Foundry Local was announced in private preview on Android, which is worth watching for on-device features.</aside>
+</section>
+
+<section class="slide dark" data-title="Agent in code">
+  <div class="head"><p class="eyebrow">Part 1 · platforms in code</p><h2>A small agent in LangChain, running on a local model</h2></div>
+  <div class="labgrid" style="grid-template-columns:560px 1fr">
+    <div class="slist">
+      <div class="srow"><p class="k">1</p><p class="t"><b>Tool:</b> a plain Python function with a docstring.</p></div>
+      <div class="srow"><p class="k">2</p><p class="t"><b>Model:</b> Foundry Local here; swap one line for a cloud model.</p></div>
+      <div class="srow"><p class="k">3</p><p class="t"><b>create_agent</b> runs the loop on LangGraph for you.</p></div>
+      <div class="srow"><p class="k">4</p><p class="t">Same code idea on Bedrock or Foundry: only the model and hosting change.</p></div>
+    </div>
+    <div class="rcol">
+      <div class="prompt codey" data-id="p1-agent" data-lab="Part 1" data-label="Python · LangChain agent">
+# pip install -U langchain langchain-openai
+from langchain.agents import create_agent
+from langchain_core.tools import tool
+from langchain_openai import ChatOpenAI
+
+@tool
+def read_file(path: str) -> str:
+    """Read a source file from the repo."""
+    return open(path, encoding="utf-8").read()[:8000]
+
+# Local: Foundry Local's OpenAI-compatible endpoint
+# (see `foundry service status` for the URL)
+model = ChatOpenAI(base_url="http://localhost:[PORT]/v1",
+                   api_key="not-needed", model="[LOCAL MODEL ID]")
+# Cloud instead: model = "anthropic:claude-sonnet-4-6"
+
+agent = create_agent(model=model, tools=[read_file],
+    system_prompt="Review Android code against AGENTS.md. Be brief.")
+
+out = agent.invoke({"messages": [{"role": "user",
+    "content": "Review feature/cart/CartViewModel.kt"}]})
+print(out["messages"][-1].content)</div>
+    </div>
+  </div>
+  <aside class="notes">Live demo if possible: run it once on Foundry Local, then switch the model line to a cloud model and run again. Small local models are weaker at tool calling; that is a good discussion point on choosing models. Check the port and model id with the Foundry Local CLI on the day.</aside>
+</section>
+
+<section class="slide" data-title="Vibe vs agentic">
+  <div class="head"><p class="eyebrow">Part 1 · ways of working</p><h2>Vibe coding vs agentic engineering</h2></div>
+  <table class="vs">
+    <tr><th></th><th>Vibe coding</th><th>Agentic engineering</th></tr>
+    <tr><td><b>Who reads the code</b></td><td>Nobody, really. Accept and move on.</td><td>A human reviews every diff.</td></tr>
+    <tr><td><b>Starting point</b></td><td>A loose idea in a prompt.</td><td>A spec, AGENTS.md and skills.</td></tr>
+    <tr><td><b>How you know it works</b></td><td>It seems to run.</td><td>Tests, emulator checks, review agent.</td></tr>
+    <tr><td><b>When it breaks</b></td><td>Paste the error back and hope.</td><td>Root cause, failing test, smallest fix.</td></tr>
+    <tr><td><b>Good for</b></td><td>Prototypes, spikes, learning.</td><td>Anything that ships to users.</td></tr>
+  </table>
+  <div class="donebar"><p class="dk">Our line</p><p>Vibe-code to explore (lab 8). Agentic-engineer everything that gets merged.</p></div>
+  <aside class="notes">Andrej Karpathy coined “vibe coding” in February 2025 for prompting and accepting AI code without really reading it. In early 2026 he proposed “agentic engineering” for the disciplined version: AI does the implementation, humans own the architecture, specs, review and quality. Part 2 is all agentic engineering.</aside>
+</section>
+
+<!-- ================= PART 2 ================= -->
+<section class="slide part" data-title="Part 2 · AI in Android">
+  <p class="pnum">2</p>
+  <h1>AI in Android development</h1>
+  <div class="plist"><span>Rules + skills</span><span>Root-cause fixes</span><span>JUnit · Mockito</span><span>Compose test · Espresso</span><span>Antigravity</span><span>Stitch</span><span>Nano Banana · Flow</span><span>AI Studio</span><span>Capstone</span></div>
+  <aside class="notes">About 4 hours including a break. Pairs: one drives the agent, one reviews every diff, swap each lab.</aside>
+</section>
+
+<!-- 4 SAMPLE APP -->
+<section class="slide dark" data-title="Sample app">
+  <div class="head"><p class="eyebrow">The sample app</p><h2>ShopLite: small enough to learn on, real enough to matter</h2></div>
+  <div class="grid3" style="flex:1">
+    <div class="card"><p class="tag">Stack</p><p>Kotlin, Jetpack Compose, MVVM, Hilt, Room, Retrofit. Single activity.</p><p>Modules: <b>app</b>, <b>feature/catalog</b>, <b>feature/cart</b>, <b>core/data</b>, <b>core/testing</b>.</p></div>
+    <div class="card"><p class="tag">Planted problems</p><p><b>Bug A:</b> cart total is wrong for discounted items.</p><p><b>Bug B:</b> cart badge doesn’t update after removing an item.</p><p><b>Gap:</b> CartViewModel has no tests.</p></div>
+    <div class="card"><p class="tag">Tickets</p><p><b>SHOP-12:</b> Save items for later.</p><p><b>SHOP-15:</b> Order history screen.</p><p><b>SHOP-18:</b> Promo code at checkout.</p></div>
+  </div>
+  <p class="small">Everyone starts from the same commit, so results are comparable and the samples on each slide match your screen.</p>
+  <aside class="notes">ShopLite must exist before the day: build it, or use a trimmed copy of one of our modules with the two bugs planted. Keep it under about 40 files.</aside>
+</section>
+
+<!-- 5 ANATOMY -->
+<section class="slide" data-title="Prompt anatomy">
+  <div class="head"><p class="eyebrow">Structured prompting</p><h2>Six parts of a prompt an agent can finish</h2></div>
+  <div class="labgrid" style="grid-template-columns:1fr 760px">
+    <div class="grid2" style="gap:22px">
+      <div class="card"><p class="tag">1 · Goal</p><p>The outcome, and why it matters.</p></div>
+      <div class="card"><p class="tag">2 · Context</p><p>Files, module, ticket, logs. Point, don’t paste.</p></div>
+      <div class="card"><p class="tag">3 · Constraints</p><p>Architecture, allowed libraries, what must not change.</p></div>
+      <div class="card"><p class="tag">4 · Plan</p><p>“Plan first, wait for my OK.”</p></div>
+      <div class="card"><p class="tag">5 · Output</p><p>Diff, test file, checklist: name the format.</p></div>
+      <div class="card"><p class="tag">6 · Done means</p><p>Builds, tests pass, screenshot on emulator.</p></div>
+    </div>
+    <div class="rcol">
+      <div class="prompt" data-id="template" data-lab="Template" data-label="Fill-in template">Goal: [what should be true when you're done, and why]
+Context: [module, files, ticket, logs or screenshot]
+Constraints: follow AGENTS.md; no new dependencies; don't touch [area]
+Plan: show me your plan first and wait for my OK
+Output: [diff / test file / spec / review list]
+Done means: [./gradlew ... passes, lint clean, screenshot from emulator]</div>
+    </div>
+  </div>
+  <aside class="notes">“Done means” is the part people skip and the one that matters most: with a clear definition of done the agent can check its own work. The template is editable: click Edit, fill it in, then Copy. Every copy goes into History.</aside>
+</section>
+
+<!-- 6 LAB 1 -->
+<section class="slide" data-title="Lab 1a · Shared files">
+  <div class="head"><p class="eyebrow">Lab 1a · any one tool · 12 min</p><h2>One rules file and one skill, read by all four tools</h2></div>
+  <div class="labgrid" style="grid-template-columns:760px 1fr">
+    <div class="slist">
+      <div class="srow"><p class="k">1</p><p class="t">In the tool you know best, run <b>prompt A</b>. It writes <b>AGENTS.md</b> in the repo root.</p></div>
+      <div class="srow"><p class="k">2</p><p class="t">Review it as a pair. Cut anything not true of ShopLite. Max 40 lines.</p></div>
+      <div class="srow"><p class="k">3</p><p class="t">Create <b>CLAUDE.md</b> with the single line <b>@AGENTS.md</b> (only Claude Code needs this).</p></div>
+      <div class="srow"><p class="k">4</p><p class="t"><b>Skills</b> (top bar) → android-root-cause-fix → <b>Copy install command</b>. Paste it in a terminal at the repo root.</p></div>
+      <div class="srow"><p class="k">5</p><p class="t">Don’t add <b>GEMINI.md</b> or <b>.cursor/rules</b> copies: duplicates override or repeat AGENTS.md.</p></div>
+    </div>
+    <div class="rcol">
+      <div class="prompt" data-id="lab1-a" data-lab="Lab 1" data-label="Prompt A · draft AGENTS.md">Read settings.gradle.kts, every build.gradle.kts and 3 typical files per layer.
+
+Draft AGENTS.md in the repo root, max 40 lines: architecture, module boundaries, naming, DI, UI state, test tags, test conventions, and a "Never" list.
+
+Only write rules you can see in the code. List anything unclear as questions at the end.</div>
+      <div class="code" style="font-size:20px;padding:22px 28px">ShopLite/
+├── AGENTS.md          <span class="c">← Cursor · Antigravity · Android Studio</span>
+├── CLAUDE.md          <span class="c">← "@AGENTS.md" for Claude Code</span>
+├── .claude/skills/android-root-cause-fix/SKILL.md
+│                      <span class="c">← Claude Code · Cursor</span>
+└── .agent/skills/android-root-cause-fix/SKILL.md
+                       <span class="c">← Antigravity · Android Studio</span></div>
+    </div>
+  </div>
+  <div class="donebar"><p class="dk">Ready when</p><p>AGENTS.md is reviewed, CLAUDE.md is added, and the skill is in both folders. Commit all four files.</p></div>
+  <aside class="notes">Why: teams like Photoroom and Instagram found a shared, reviewed knowledge base keeps agent output consistent. Rules (AGENTS.md) say how we code and load on every prompt; skills say how to do a task and load only when the task matches. Cursor, Antigravity and Android Studio read AGENTS.md natively; Claude Code reads CLAUDE.md, which imports it. Cursor reads skills from .claude/skills; Android Studio reads .agent/skills or .skills; Antigravity also accepts .agent/. So two skill folders cover all four tools. The install command writes both. If Android Studio finds GEMINI.md next to AGENTS.md, GEMINI.md wins, which is why we don't create one.</aside>
+</section>
+
+<section class="slide" data-title="Lab 1b · Check every tool" style="gap:28px">
+  <div class="head" style="gap:16px"><p class="eyebrow">Lab 1b · all four tools · 15 min</p><h2>Check each tool loads the rules, then test it</h2></div>
+  <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:22px">
+    <div class="card" style="padding:26px;gap:10px"><p class="tag">Claude Code</p>
+      <p style="font-size:23px">1. Run <b>claude</b> in the repo root.</p>
+      <p style="font-size:23px">2. <b>/memory</b> shows CLAUDE.md loaded.</p>
+      <p style="font-size:23px">3. Ask prompt C. Expect AGENTS.md rules and the root-cause skill.</p>
+      <p style="font-size:23px">4. <b>/clear</b>, then prompt B.</p></div>
+    <div class="card" style="padding:26px;gap:10px"><p class="tag">Cursor</p>
+      <p style="font-size:23px">1. Open the repo folder (not a parent).</p>
+      <p style="font-size:23px">2. New Agent chat. Ask prompt C.</p>
+      <p style="font-size:23px">3. If AGENTS.md is missing, type <b>@AGENTS.md</b> at the start of the chat.</p>
+      <p style="font-size:23px">4. New chat, then prompt B.</p></div>
+    <div class="card" style="padding:26px;gap:10px"><p class="tag">Antigravity</p>
+      <p style="font-size:23px">1. Open the repo as the workspace.</p>
+      <p style="font-size:23px">2. New agent conversation. Ask prompt C.</p>
+      <p style="font-size:23px">3. Skill missing? Check it sits exactly one level inside <b>skills/</b>.</p>
+      <p style="font-size:23px">4. Prompt B. Read the plan before accepting.</p></div>
+    <div class="card" style="padding:26px;gap:10px"><p class="tag">Android Studio</p>
+      <p style="font-size:23px">1. Open the project. Gemini panel → <b>Agent</b>.</p>
+      <p style="font-size:23px">2. <b>Context</b> drawer → AGENTS.md Files: ours is listed.</p>
+      <p style="font-size:23px">3. Type <b>@</b> in the input: the skill is offered.</p>
+      <p style="font-size:23px">4. Prompt B. Review the changes drawer.</p></div>
+  </div>
+  <div class="grid2" style="gap:22px">
+    <div class="prompt" data-id="lab1-c" data-lab="Lab 1" data-label="Prompt C · check what's loaded">Which rules files and skills are loaded for this repo? Quote one rule from each file and list the skills. Don't change files.</div>
+    <div class="prompt" data-id="lab1-b" data-lab="Lab 1" data-label="Prompt B · test, no hints">Add an empty state to CartScreen.</div>
+  </div>
+  <div class="donebar"><p class="dk">Done when</p><p>All four follow our UiState pattern and test tags. Any difference = add one line to AGENTS.md.</p></div>
+  <aside class="notes">Split the room: each pair checks two tools, so all four are covered and compared. If tools disagree on the empty state, that is the most useful output of the lab: it shows exactly which rule in AGENTS.md is vague. Cursor has had versions where the root AGENTS.md was not injected automatically; typing @AGENTS.md at the start of the chat forces it. Android Studio: in Narwhal 3 Feature Drop the file had to be called AGENT.md; current versions use AGENTS.md.</aside>
+</section>
+
+<!-- 7 LAB 2 -->
+<section class="slide dark" data-title="Lab 2 · Root cause">
+  <div class="head"><p class="eyebrow">Lab 2 · Claude Code · 25 min</p><h2>Fix bug A by root cause, not by symptom</h2></div>
+  <div class="labgrid">
+    <div class="slist">
+      <div class="srow"><p class="k">1</p><p class="t">Reproduce: add the discounted “Blue Mug” twice. Note the wrong total.</p></div>
+      <div class="srow"><p class="k">2</p><p class="t">Switch Claude Code to <b>plan mode</b> (Shift+Tab). Run prompt A.</p></div>
+      <div class="srow"><p class="k">3</p><p class="t">Agree on the cause, then run prompt B.</p></div>
+      <div class="srow"><p class="k">4</p><p class="t">Run <b>./gradlew :feature:cart:test</b>, then check the total on the emulator.</p></div>
+    </div>
+    <div class="rcol">
+      <div class="prompt" data-id="lab2-a" data-lab="Lab 2" data-label="Prompt A · diagnose">Bug: cart total is wrong when an item has a discount.
+Steps: add "Blue Mug" (€12.00, 10% off) twice.
+Expected €21.60, shown €21.599999.
+
+Find the root cause. Explain it in under 10 lines with file and line numbers.
+Do not edit any files yet.</div>
+      <div class="prompt" data-id="lab2-b" data-lab="Lab 2" data-label="Prompt B · prove and fix">Write a JUnit test that fails because of this root cause, and run it to show it fails.
+Then make the smallest change that makes it pass. No refactors, no UI rounding.</div>
+    </div>
+  </div>
+  <div class="donebar"><p class="dk">Done when</p><p>The test failed before the fix, passes after, and the diff is under 30 lines.</p></div>
+  <aside class="notes">Expected cause: prices stored as Double and multiplied by the discount. A good fix moves money to Long cents or BigDecimal in one place. Watch for agents that round in the UI: that is the symptom fix to catch in review. If the pair added the skill in lab 1, Claude Code should follow this flow on its own.</aside>
+</section>
+
+<!-- 8 LAB 3 -->
+<section class="slide" data-title="Lab 3 · Unit tests">
+  <div class="head"><p class="eyebrow">Lab 3 · Cursor or Claude Code · JUnit + Mockito · 25 min</p><h2>ViewModel tests: cases first, code second</h2></div>
+  <div class="labgrid">
+    <div class="slist">
+      <div class="srow"><p class="k">1</p><p class="t">Run the prompt. The agent replies with a <b>list of cases</b> only.</p></div>
+      <div class="srow"><p class="k">2</p><p class="t">Add missing cases: empty cart, error from repo, remove last item.</p></div>
+      <div class="srow"><p class="k">3</p><p class="t">Approve. The agent writes and runs the tests.</p></div>
+      <div class="srow"><p class="k">4</p><p class="t"><b>Mutation check:</b> break the total calculation on purpose. Do tests fail?</p></div>
+      <div class="srow"><p class="k">5</p><p class="t">Put the code back. Commit tests only.</p></div>
+    </div>
+    <div class="rcol">
+      <div class="prompt" data-id="lab3" data-lab="Lab 3" data-label="Sample prompt">Write unit tests for CartViewModel.
+
+First list the test cases (happy path, empty, error, boundary) and wait for my OK.
+
+Then: JUnit 4, mockito-kotlin, kotlinx-coroutines-test with MainDispatcherRule from core/testing. Mock only CartRepository. Names: given_when_then.
+
+Run the tests and show the result.</div>
+    </div>
+  </div>
+  <div class="donebar"><p class="dk">Done when</p><p>At least 6 tests pass, and every one fails when you break the logic.</p></div>
+  <aside class="notes">Step 4 matters most. AI tests often assert what the code currently does, so they pass even on a bug. Breaking the code on purpose shows which tests actually protect us.</aside>
+</section>
+
+<!-- 9 LAB 3 CODE -->
+<section class="slide dark" data-title="Lab 3 · Sample output">
+  <div class="head"><p class="eyebrow">Lab 3 · sample output</p><h2>What a good test file looks like</h2></div>
+  <div class="code"><span class="k">class</span> CartViewModelTest {
+  @get:Rule <span class="k">val</span> mainDispatcher = MainDispatcherRule()
+  <span class="k">private val</span> repo: CartRepository = mock()
+
+  @Test <span class="k">fun</span> given_discountedItem_when_cartLoads_then_totalUsesDiscountedPrice() = runTest {
+    whenever(repo.observeCart()).thenReturn(flowOf(listOf(blueMug(qty = 2)))) <span class="c">// €12.00, 10% off</span>
+    <span class="k">val</span> vm = CartViewModel(repo)
+    advanceUntilIdle()
+    assertEquals(2160L, vm.uiState.value.totalCents)
+  }
+
+  @Test <span class="k">fun</span> given_itemInCart_when_removed_then_repositoryRemovesIt() = runTest {
+    whenever(repo.observeCart()).thenReturn(flowOf(listOf(blueMug(qty = 1))))
+    CartViewModel(repo).remove(<span class="k">"sku-blue-mug"</span>); advanceUntilIdle()
+    verify(repo).remove(<span class="k">"sku-blue-mug"</span>)
+  }
+}</div>
+  <p class="small">Review questions: would this fail if the bug came back? Is anything mocked that we own and could use for real?</p>
+  <aside class="notes">Sample only; names depend on how ShopLite is built. blueMug() is a fixture in core/testing. MainDispatcherRule is our own JUnit rule that swaps Dispatchers.Main for a test dispatcher. The first test is the regression test for bug A.</aside>
+</section>
+
+<!-- 10 LAB 4 -->
+<section class="slide" data-title="Lab 4 · UI test">
+  <div class="head"><p class="eyebrow">Lab 4 · Compose test + Espresso · 20 min</p><h2>A UI test for bug B’s user journey</h2></div>
+  <div class="labgrid">
+    <div class="slist">
+      <div class="srow"><p class="k">1</p><p class="t">Run the prompt. The agent adds missing <b>test tags</b> and writes the test.</p></div>
+      <div class="srow"><p class="k">2</p><p class="t">Run it on the emulator. It should <b>fail</b>: that’s bug B.</p></div>
+      <div class="srow"><p class="k">3</p><p class="t">Fix bug B with the lab 2 flow. The test turns green.</p></div>
+      <div class="srow"><p class="k">4</p><p class="t"><b>Bonus:</b> Espresso version for the legacy View-based Settings screen.</p></div>
+    </div>
+    <div class="rcol">
+      <div class="prompt" data-id="lab4" data-lab="Lab 4" data-label="Sample prompt">Write an instrumented Compose UI test for this journey:
+1. Open catalog, tap "Blue Mug", tap Add to cart.
+2. Badge shows 1. Open cart.
+3. Remove the item. Go back.
+4. Badge is hidden.
+
+Use createAndroidComposeRule&lt;MainActivity&gt; with HiltAndroidRule. Find nodes by test tag; add tags where missing. No Thread.sleep: use waitUntil with a condition.</div>
+    </div>
+  </div>
+  <div class="donebar"><p class="dk">Done when</p><p>The test failed on bug B, passes after the fix, and runs green 3 times in a row.</p></div>
+  <aside class="notes">“3 times in a row” catches flaky waits. Gemini in Android Studio can also run journeys written in natural language; let a pair that finishes early compare.</aside>
+</section>
+
+<!-- 11 LAB 5 -->
+<section class="slide dark" data-title="Lab 5 · Parallel agents">
+  <div class="head"><p class="eyebrow">Lab 5 · Antigravity · 30 min</p><h2>SHOP-12 “Save for later” with parallel agents</h2></div>
+  <div class="labgrid">
+    <div class="slist">
+      <div class="srow"><p class="k">1</p><p class="t">Run the spec prompt. Answer the questions. Approve <b>docs/specs/shop-12.md</b>.</p></div>
+      <div class="srow"><p class="k">2</p><p class="t">In the <b>Manager view</b>, start 3 agents: <b>data</b>, <b>ViewModel + tests</b>, <b>UI</b>.</p></div>
+      <div class="srow"><p class="k">3</p><p class="t">Review each agent’s screenshots and walkthrough.</p></div>
+      <div class="srow"><p class="k">4</p><p class="t">Merge in order: data, ViewModel, UI. Build and run.</p></div>
+      <div class="srow"><p class="k">5</p><p class="t">Run the review prompt in <b>Claude Code</b>.</p></div>
+    </div>
+    <div class="rcol">
+      <div class="prompt" data-id="lab5-spec" data-lab="Lab 5" data-label="Spec prompt">Ticket SHOP-12: users can move a cart item to "Saved for later" and back.
+
+Before any code: ask me up to 5 questions about behaviour and edge cases. Then write docs/specs/shop-12.md with acceptance criteria, data changes, screens affected and tests needed.
+
+Follow AGENTS.md.</div>
+      <div class="prompt" data-id="lab5-review" data-lab="Lab 5" data-label="Review prompt">Review the diff on this branch against AGENTS.md and docs/specs/shop-12.md. List problems by severity with file and line. Don't fix anything.</div>
+    </div>
+  </div>
+  <div class="donebar"><p class="dk">Done when</p><p>All acceptance criteria are met, tests pass, and the review found nothing major.</p></div>
+  <aside class="notes">The point is slicing: three small reviewable diffs instead of one big one. A different model reviewing the work catches more than self-review. If Antigravity quota runs out, run the slices one after another in Claude Code.</aside>
+</section>
+
+<!-- 12 LAB 6 -->
+<section class="slide" data-title="Lab 6 · Stitch to Compose">
+  <div class="head"><p class="eyebrow">Lab 6 · Stitch → Claude Code · 20 min</p><h2>Design the Saved screen, build it in our Compose</h2></div>
+  <div class="labgrid">
+    <div class="slist">
+      <div class="srow"><p class="k">1</p><p class="t">In <b>Stitch</b>, extract the design system from a ShopLite screenshot, then run prompt A.</p></div>
+      <div class="srow"><p class="k">2</p><p class="t">Export <b>DESIGN.md</b> and a PNG into <b>docs/design/</b>.</p></div>
+      <div class="srow"><p class="k">3</p><p class="t">Run prompt B in <b>Claude Code</b>.</p></div>
+      <div class="srow"><p class="k">4</p><p class="t">Compare the <b>@Preview</b> (light and dark) with the PNG. Iterate twice at most.</p></div>
+    </div>
+    <div class="rcol">
+      <div class="prompt" data-id="lab6-a" data-lab="Lab 6" data-label="Prompt A · Stitch">Android screen "Saved for later" for ShopLite: list of cards with product image, name, price, "Move to cart" button. Empty state with a friendly illustration. Material 3, 16dp rounded cards, light and dark.</div>
+      <div class="prompt" data-id="lab6-b" data-lab="Lab 6" data-label="Prompt B · Claude Code">Build SavedScreen in feature/cart to match docs/design/saved.png and DESIGN.md. Use our theme and existing components; don't copy Stitch's exported code. Add @Preview for light, dark and empty.</div>
+    </div>
+  </div>
+  <div class="donebar"><p class="dk">Done when</p><p>Previews match the design and no colours or fonts were hard-coded.</p></div>
+  <aside class="notes">Stitch exports web code and design rules, not Compose. The useful hand-off is DESIGN.md plus an image; the agent rebuilds the screen with our components. Hard-coded hex values are the most common miss.</aside>
+</section>
+
+<!-- 13 LAB 7 -->
+<section class="slide dark" data-title="Lab 7 · Assets">
+  <div class="head"><p class="eyebrow">Lab 7 · Nano Banana + Flow · 15 min</p><h2>Assets for the Saved screen and the store listing</h2></div>
+  <div class="labgrid">
+    <div class="slist">
+      <div class="srow"><p class="k">1</p><p class="t">In <b>Flow</b>, generate the empty-state art with prompt A.</p></div>
+      <div class="srow"><p class="k">2</p><p class="t">Extract SVG, then import via Android Studio <b>Vector Asset</b>.</p></div>
+      <div class="srow"><p class="k">3</p><p class="t">Use it in SavedScreen’s empty state. Check dark mode.</p></div>
+      <div class="srow"><p class="k">4</p><p class="t">Prompt B: a short promo clip from 3 emulator screenshots.</p></div>
+      <div class="srow"><p class="k">5</p><p class="t">Save each prompt next to its file in <b>docs/assets/</b>.</p></div>
+    </div>
+    <div class="rcol">
+      <div class="prompt" data-id="lab7-a" data-lab="Lab 7" data-label="Prompt A · image">Flat vector illustration of an empty shopping bag with a small bookmark, 2 colours: #157347 and #DFF5E8, no text, transparent background, simple shapes suitable for an Android vector drawable.</div>
+      <div class="prompt" data-id="lab7-b" data-lab="Lab 7" data-label="Prompt B · video">8-second vertical clip: phone screen moves from catalog to cart to "Saved for later", smooth transitions, light background, no text overlay.</div>
+    </div>
+  </div>
+  <div class="donebar"><p class="dk">Done when</p><p>The empty state uses a real vector drawable, and the clip is saved with its prompt.</p></div>
+  <aside class="notes">Some advanced Flow tools need Google AI Pro or Ultra. Keep the two-colour limit: complex art makes heavy vector drawables. Check brand and licence rules before generated art goes into the real store listing.</aside>
+</section>
+
+<!-- 14 LAB 8 -->
+<section class="slide" data-title="Lab 8 · Prototype">
+  <div class="head"><p class="eyebrow">Lab 8 · Google AI Studio · 15 min</p><h2>Validate a new app idea before writing real code</h2></div>
+  <div class="labgrid">
+    <div class="slist">
+      <div class="srow"><p class="k">1</p><p class="t">In <b>AI Studio</b>, choose the Android app builder and run the prompt.</p></div>
+      <div class="srow"><p class="k">2</p><p class="t">Try it in the browser emulator. Ask for 2 changes in plain language.</p></div>
+      <div class="srow"><p class="k">3</p><p class="t">Show another pair for 2 minutes: would a store worker use this?</p></div>
+      <div class="srow"><p class="k">4</p><p class="t">Export it. List 3 things to <b>keep</b> and 3 to <b>rebuild</b> our way.</p></div>
+    </div>
+    <div class="rcol">
+      <div class="prompt" data-id="lab8" data-lab="Lab 8" data-label="Sample prompt">Android app "Stock Count" for shop staff.
+Scan or type a product code, adjust the count with + and −, see a list of today's counts, and export them as CSV.
+
+Large touch targets, works one-handed, Material 3, light and dark.</div>
+    </div>
+  </div>
+  <div class="donebar"><p class="dk">Done when</p><p>You can say in one sentence whether the idea is worth building, and why.</p></div>
+  <aside class="notes">AI Studio’s Android output is single-activity, single-module and Compose-only: for proving an idea, not production. Prototypes are cheap now, so make more of them before committing.</aside>
+</section>
+
+<!-- 15 SKILLS -->
+<section class="slide dark" data-title="Skills">
+  <div class="head"><p class="eyebrow">Between labs · 10 min</p><h2>Turn a prompt that worked into a skill</h2></div>
+  <div class="labgrid">
+    <div class="slist">
+      <div class="srow"><p class="k">1</p><p class="t">Open <b>History</b>. Pick a prompt your pair used more than once.</p></div>
+      <div class="srow"><p class="k">2</p><p class="t">Click <b>Make skill</b>. Give it a name and say <b>when</b> to use it.</p></div>
+      <div class="srow"><p class="k">3</p><p class="t">Click <b>Copy install command</b> and paste it at the repo root. It writes the skill for all four tools.</p></div>
+      <div class="srow"><p class="k">4</p><p class="t">Open a PR. Skills are reviewed like code, and retired when unused.</p></div>
+    </div>
+    <div class="rcol">
+      <div class="prompt" data-id="skill-from-history" data-lab="Skills" data-label="Ask the agent to write it">Turn the steps we just followed into a Claude Code skill.
+Write .claude/skills/[name]/SKILL.md with front matter (name, description saying when to use it) and numbered steps, then copy it to .agent/skills/[name]/SKILL.md.
+Keep it under 40 lines. Include a "Never" list from mistakes we hit today.</div>
+    </div>
+  </div>
+  <div class="donebar"><p class="dk">Rule</p><p>A skill is only worth writing if someone else on the team will reach for it.</p></div>
+  <aside class="notes">This mirrors Photoroom’s process: propose, review and retire skills. The Skills panel ships six ready-made skills; pairs can add their own, and everything stays in this browser until they download it.</aside>
+</section>
+
+<!-- 16 CAPSTONE -->
+<section class="slide accent" data-title="Capstone">
+  <div class="head"><p class="eyebrow">Capstone · 40 min · pairs</p><h2>Ticket to PR, using whatever worked for you today</h2></div>
+  <div class="grid3">
+    <div class="card"><p class="tag">Option 1</p><h3>SHOP-15 Order history</h3><p>Past orders from a fake API, with loading, empty and error states.</p></div>
+    <div class="card"><p class="tag">Option 2</p><h3>SHOP-18 Promo code</h3><p>Promo field at checkout. Valid code takes 10% off; invalid shows an error.</p></div>
+    <div class="card"><p class="tag">Option 3</p><h3>Your own ticket</h3><p>A small real ticket from our backlog, if your pair has one ready.</p></div>
+  </div>
+  <div class="card" style="flex:1"><p class="tag">Scoring · 5 points</p>
+    <p style="color:var(--ink)"><b>1</b> spec approved before code · <b>1</b> unit tests that fail when logic breaks · <b>1</b> one UI test · <b>1</b> review run against AGENTS.md · <b>1</b> PR under 400 lines with a clear description</p></div>
+  <aside class="notes">Last 10 minutes: two pairs demo their PR and show one prompt that worked and one that didn’t. Ask everyone to export their History and share it, for the team prompt library.</aside>
+</section>
+
+<!-- ================= PART 3 ================= -->
+<section class="slide part" data-title="Part 3 · Build your own">
+  <p class="pnum">3</p>
+  <h1>Build your own</h1>
+  <div class="plist"><span>Task 1 · Design it</span><span>Task 2 · A workflow</span><span>Task 3 · An agent</span><span>Task 4 · A skill or command</span><span>Task 5 · Demo and adopt</span></div>
+  <aside class="notes">2 hours, teams of 3. Each team picks one real pain point and carries it through all five tasks. The aim is to leave with one thing the team will actually use next week.</aside>
+</section>
+
+<!-- ================= AGENT BUILD TRACK ================= -->
+<section class="slide dark" data-title="Agent build track" style="gap:28px">
+  <div class="head"><p class="eyebrow">Part 3 · Agent build track · open “Tasks” in the top bar</p><h2>Eight levels, from hello-world MCP to hosted agents</h2></div>
+  <table class="tight" style="background:var(--navy2)">
+    <tr><th style="width:110px">Level</th><th style="width:720px">Build</th><th style="width:560px">With</th><th>Time</th></tr>
+    <tr><td><b style="color:#3DDC84">A0</b></td><td style="color:#C9D6E3"><b style="color:#F6F5F0">Hello-world MCP server</b> + Groq chatbot</td><td style="color:#C9D6E3">MCP · Groq · Claude Code</td><td style="color:#C9D6E3">25 min</td></tr>
+    <tr><td style="color:#F6F5F0"><b style="color:#3DDC84">A1</b></td><td style="color:#C9D6E3"><b style="color:#F6F5F0">Reviewer subagent</b> in your IDE, no code</td><td style="color:#C9D6E3">Claude Code · Cursor · Antigravity</td><td style="color:#C9D6E3">20 min</td></tr>
+    <tr><td><b style="color:#3DDC84">A2</b></td><td style="color:#C9D6E3"><b style="color:#F6F5F0">Build-doctor agent</b> with safe Gradle tools</td><td style="color:#C9D6E3">LangChain · local or cloud model</td><td style="color:#C9D6E3">30 min</td></tr>
+    <tr><td><b style="color:#3DDC84">A3</b></td><td style="color:#C9D6E3"><b style="color:#F6F5F0">MCP server</b> giving every IDE Android tools</td><td style="color:#C9D6E3">MCP · all four IDEs</td><td style="color:#C9D6E3">30 min</td></tr>
+    <tr><td><b style="color:#3DDC84">A4</b></td><td style="color:#C9D6E3"><b style="color:#F6F5F0">Release-notes workflow</b> with human approval</td><td style="color:#C9D6E3">LangGraph</td><td style="color:#C9D6E3">30 min</td></tr>
+    <tr><td><b style="color:#3DDC84">A5</b></td><td style="color:#C9D6E3"><b style="color:#F6F5F0">Multi-agent crash team</b> (supervisor + 3)</td><td style="color:#C9D6E3">LangGraph</td><td style="color:#C9D6E3">35 min</td></tr>
+    <tr><td><b style="color:#3DDC84">A6</b></td><td style="color:#C9D6E3"><b style="color:#F6F5F0">Evaluate</b> local vs cloud on your cases</td><td style="color:#C9D6E3">Foundry Local · cloud</td><td style="color:#C9D6E3">20 min</td></tr>
+    <tr><td><b style="color:#3DDC84">A7</b></td><td style="color:#C9D6E3"><b style="color:#F6F5F0">Stretch: host it</b> in the cloud</td><td style="color:#C9D6E3">AgentCore · Microsoft Foundry</td><td style="color:#C9D6E3">45 min</td></tr>
+  </table>
+  <div class="donebar" style="justify-content:space-between"><p>Every task has tickable steps, copyable starter code and a “done when”. Progress saves in your browser.</p><button class="pbtn ok" onclick="window.__openPanel && window.__openPanel('tasks')" style="flex:none">Open Tasks</button></div>
+  <aside class="notes">Use this track either as Part 3’s guided path (teams new to agents start at A1 and go as far as they can) or as homework across the following weeks. A0 is the warm-up: no Android, just MCP basics and a Groq key (free tier is enough). A1 needs no code. A2–A6 need Python 3.11+ and either ANTHROPIC_API_KEY or Foundry Local (set FOUNDRY_LOCAL_URL and FOUNDRY_LOCAL_MODEL). A7 needs a team AWS or Azure account. All starter code was run end-to-end against a fake model with current LangChain 1.x, LangGraph 1.x, MCP SDK 2.x and bedrock-agentcore; do one real run with your model before the session.</aside>
+</section>
+
+<section class="slide dark" data-title="A0 in Kotlin · MCP server">
+  <div class="head"><p class="eyebrow">Part 3 · A0 in Kotlin · official MCP Kotlin SDK</p><h2>The same hello-world MCP server, in Kotlin</h2></div>
+  <div class="labgrid" style="grid-template-columns:600px 1fr">
+    <div class="slist">
+      <div class="srow"><p class="k">1</p><p class="t"><b>Server</b> with a name and the <b>tools</b> capability.</p></div>
+      <div class="srow"><p class="k">2</p><p class="t"><b>addTool</b>: name, description and JSON schema are what the AI reads; the lambda runs on each call.</p></div>
+      <div class="srow"><p class="k">3</p><p class="t"><b>StdioServerTransport</b> connects it to stdin/stdout. Never <b>println()</b> here: log to System.err.</p></div>
+      <div class="srow"><p class="k">4</p><p class="t">Build <b>./gradlew shadowJar</b>, then: <b>claude mcp add hello-kotlin -- java -cp /ABS/PATH/kotlin-mcp-groq-all.jar HelloServerKt</b></p></div>
+    </div>
+    <div class="rcol">
+      <div class="prompt codey" data-id="kt-server" data-lab="A0 Kotlin" data-label="Kotlin · HelloServer.kt (core)">
+// build.gradle.kts → implementation("io.modelcontextprotocol:kotlin-sdk:0.16.0")
+fun main() = runBlocking {
+    val server = Server(
+        serverInfo = Implementation(name = "hello-world-kotlin", version = "1.0.0"),
+        options = ServerOptions(capabilities = ServerCapabilities(
+            tools = ServerCapabilities.Tools(listChanged = true))),
+    )
+
+    server.addTool(
+        name = "say_hello",
+        description = "Greet a person by name.",
+        inputSchema = ToolSchema(
+            properties = buildJsonObject {
+                putJsonObject("name") { put("type", "string") }
+            },
+            required = listOf("name"),
+        ),
+    ) { request -&gt;
+        val name = request.arguments?.get("name")?.jsonPrimitive?.content ?: "there"
+        CallToolResult(content = listOf(TextContent("Hello, $name! 👋")))
+    }
+
+    // stdio transport: the IDE starts this program and talks over stdin/stdout
+    val transport = StdioServerTransport(
+        inputStream = System.`in`.asSource().buffered(),
+        outputStream = System.out.asSink().buffered(),
+    )
+    val session = server.createSession(transport)
+    val done = Job()
+    session.onClose { done.complete() }
+    done.join()   // keep running until the client disconnects
+}</div>
+    </div>
+  </div>
+  <aside class="notes">Same server as the Python A0, written with the official MCP Kotlin SDK (io.modelcontextprotocol:kotlin-sdk, maintained with JetBrains; Kotlin 2.2+, JVM 11+). The full project (build.gradle.kts plus all four files) is in Tasks → A0. Facilitator: compile it once before the session; the SDK API has moved between versions. If the compiler says “arguments” is unresolved, use request.params.arguments. Imports for the full file are in the Tasks panel version.</aside>
+</section>
+
+<section class="slide" data-title="A0 in Kotlin · Groq agent loop">
+  <div class="head"><p class="eyebrow">Part 3 · A0 in Kotlin · client + Groq</p><h2>A Kotlin chatbot that uses your MCP tools</h2></div>
+  <div class="labgrid" style="grid-template-columns:600px 1fr">
+    <div class="slist">
+      <div class="srow"><p class="k">1</p><p class="t"><b>Start</b> the server as a child process and <b>connect</b> with StdioClientTransport.</p></div>
+      <div class="srow"><p class="k">2</p><p class="t"><b>listTools()</b>, then convert each tool to Groq’s JSON-schema format.</p></div>
+      <div class="srow"><p class="k">3</p><p class="t"><b>Agent loop:</b> ask Groq → it requests a tool → <b>callTool</b> on the server → send the result back.</p></div>
+      <div class="srow"><p class="k">4</p><p class="t">Run <b>./gradlew run -Pmain=GroqMcpChatbotKt --console=plain -q</b> and ask: “Say hello to Sara and Ali, and what is 1234 + 4321?” Watch the <b>[tool]</b> lines.</p></div>
+    </div>
+    <div class="rcol">
+      <div class="prompt codey" data-id="kt-loop" data-lab="A0 Kotlin" data-label="Kotlin · agent loop (simplified)">
+// 1. Start the MCP server and connect over stdio
+val process = ProcessBuilder("java", "-cp", "build/libs/kotlin-mcp-groq-all.jar",
+                             "HelloServerKt").start()
+val mcp = Client(clientInfo = Implementation(name = "groq-mcp-chatbot", version = "1.0.0"))
+mcp.connect(StdioClientTransport(
+    input = process.inputStream.asSource().buffered(),
+    output = process.outputStream.asSink().buffered(),
+))
+
+// 2. Discover tools and describe them to Groq (JSON schema)
+val tools = mcp.listTools()?.tools ?: emptyList()
+
+// 3. The agent loop (simplified: full code in Tasks → A0)
+for (round in 1..MAX_TOOL_ROUNDS) {
+    val msg = Groq.chat(request(history, groqTools))       // ask the model
+    val calls = msg["tool_calls"]?.jsonArray
+    if (calls.isNullOrEmpty()) { println(msg.text()); break } // done
+    for (call in calls) {
+        val result = mcp.callTool(call.name(), call.args())  // run the tool
+        history += toolMessage(call.id(), result.text())      // send result back
+    }
+}</div>
+    </div>
+  </div>
+  <aside class="notes">The loop is simplified for the slide (name(), args(), text() stand for a few lines of JSON parsing); the real GroqMcpChatbot.kt is in Tasks → A0. Groq is called with the JDK HttpClient (Groq.kt), so there are no extra HTTP libraries. Cross-language demo: set MCP_SERVER_CMD="python hello_mcp_server.py" and the Kotlin chatbot uses the Python server unchanged.</aside>
+</section>
+
+
+
+<section class="slide" data-title="Task 1 · Design">
+  <div class="head"><p class="eyebrow">Part 3 · Task 1 · 20 min</p><h2>Pick a real pain point and design the automation</h2></div>
+  <div class="labgrid" style="grid-template-columns:640px 1fr">
+    <div class="card"><p class="tag">Pick one (or bring your own)</p>
+      <p><b>Crash triage:</b> Crashlytics trace → module, cause, Jira draft.</p>
+      <p><b>Release notes</b> from merged PRs since the last tag.</p>
+      <p><b>Play review digest:</b> group reviews by theme, link to bugs.</p>
+      <p><b>Test gap finder:</b> changed files with no tests.</p>
+      <p><b>PR describer:</b> diff → description with screenshots list.</p>
+      <p><b>Dependency upgrade:</b> bump, build, fix, open PR.</p></div>
+    <div class="rcol">
+      <div class="prompt" data-id="p3-canvas" data-lab="Part 3" data-label="Agent design canvas">
+Help me design an automation for our Android team. Ask me questions until each section is clear, then write it up.
+
+Pain point: [what wastes time today, how often]
+Trigger: [manual command / PR opened / nightly / new crash]
+Inputs: [files, logs, APIs]
+Steps: [list them; mark which are fixed (workflow) and which need judgement (agent)]
+Tools needed: [read repo, run Gradle, Jira, GitHub, Crashlytics...]
+Human checkpoints: [where it must stop and ask]
+Output: [PR, ticket, message, report]
+How we'll know it works: [3 test cases with expected output]
+Risks: [data it must never send, actions it must never take]</div>
+    </div>
+  </div>
+  <div class="donebar"><p class="dk">Done when</p><p>The canvas is filled in and every step is marked “workflow” or “agent”.</p></div>
+  <aside class="notes">Push teams toward pain points that happen weekly; those are worth automating. Use the canvas prompt with Claude or Claude Code; it will interview them. Most teams will find only one or two steps need an agent.</aside>
+</section>
+
+<section class="slide dark" data-title="Task 2 · Workflow">
+  <div class="head"><p class="eyebrow">Part 3 · Task 2 · LangGraph · 30 min</p><h2>Build the fixed steps as a workflow</h2></div>
+  <div class="labgrid" style="grid-template-columns:560px 1fr">
+    <div class="slist">
+      <div class="srow"><p class="k">1</p><p class="t">Copy the starter. It’s the crash-triage example; rename steps for your pain point.</p></div>
+      <div class="srow"><p class="k">2</p><p class="t">Ask Claude Code: “Adapt this to our design canvas, keep it a LangGraph StateGraph.”</p></div>
+      <div class="srow"><p class="k">3</p><p class="t">Run it on your 3 test cases. Fix the prompts, not the graph, first.</p></div>
+      <div class="srow"><p class="k">4</p><p class="t"><b>Stretch:</b> point <b>llm</b> at Foundry Local and compare quality.</p></div>
+    </div>
+    <div class="rcol">
+      <div class="prompt codey" data-id="p3-graph" data-lab="Part 3" data-label="Python · LangGraph starter">
+# pip install -U langgraph langchain langchain-anthropic
+from typing import TypedDict
+from langgraph.graph import StateGraph, START, END
+from langchain.chat_models import init_chat_model
+
+llm = init_chat_model("anthropic:claude-sonnet-4-6")
+
+class Triage(TypedDict, total=False):
+    stack_trace: str
+    module: str
+    diagnosis: str
+    ticket: str
+
+def find_module(s):
+    first = next((l for l in s["stack_trace"].splitlines()
+                  if "com.shoplite" in l), "")
+    return {"module": first.strip()}
+
+def diagnose(s):
+    msg = f"Android crash in {s['module']}. Root cause in 5 lines:\n{s['stack_trace']}"
+    return {"diagnosis": llm.invoke(msg).content}
+
+def draft_ticket(s):
+    msg = f"Write a Jira bug: title, steps, cause, fix idea.\n{s['diagnosis']}"
+    return {"ticket": llm.invoke(msg).content}
+
+g = StateGraph(Triage)
+for name, fn in [("find_module", find_module), ("diagnose", diagnose),
+                 ("draft_ticket", draft_ticket)]:
+    g.add_node(name, fn)
+g.add_edge(START, "find_module"); g.add_edge("find_module", "diagnose")
+g.add_edge("diagnose", "draft_ticket"); g.add_edge("draft_ticket", END)
+app = g.compile()
+
+print(app.invoke({"stack_trace": open("crash.txt").read()})["ticket"])</div>
+    </div>
+  </div>
+  <aside class="notes">Provide a sample crash.txt from ShopLite (for example the bug A stack, or a NullPointerException in CartRepository). find_module is plain code on purpose: not every step needs a model. Teams on AWS or Azure can swap the model for one on Bedrock or Foundry with init_chat_model and the matching provider package.</aside>
+</section>
+
+<section class="slide" data-title="Task 3 · Agent">
+  <div class="head"><p class="eyebrow">Part 3 · Task 3 · LangChain or Claude Code · 30 min</p><h2>Give the judgement step to an agent with tools</h2></div>
+  <div class="labgrid" style="grid-template-columns:600px 1fr">
+    <div class="slist">
+      <div class="srow"><p class="k">1</p><p class="t">Take the step you marked “agent” in the canvas.</p></div>
+      <div class="srow"><p class="k">2</p><p class="t">Run the prompt in <b>Claude Code</b> to scaffold the agent from the Part 1 example.</p></div>
+      <div class="srow"><p class="k">3</p><p class="t">Give it <b>2–3 tools only</b>, read-only first. Add write tools last, behind a human check.</p></div>
+      <div class="srow"><p class="k">4</p><p class="t">Run your 3 test cases. Note steps taken, tokens and time.</p></div>
+    </div>
+    <div class="rcol">
+      <div class="prompt" data-id="p3-agent" data-lab="Part 3" data-label="Scaffold prompt · Claude Code">
+Using LangChain create_agent (like the Part 1 example), build an agent for this step of our design canvas: [paste the step].
+
+Tools (Python functions with docstrings): [e.g. read_file, list_changed_files, run_gradle_task]. Read-only unless I say otherwise; anything that writes must ask for confirmation first.
+
+Add a main() that runs our 3 test cases from tests/cases.json and prints each result, the tool calls made, and the time taken.</div>
+    </div>
+  </div>
+  <div class="donebar"><p class="dk">Done when</p><p>The agent passes at least 2 of your 3 test cases, and you can explain each tool call it made.</p></div>
+  <aside class="notes">This is where people learn why fewer, clearer tools work better. If the agent loops or picks the wrong tool, improve the tool docstrings before the system prompt. For a run_gradle_task tool, restrict it to an allow-list of tasks.</aside>
+</section>
+
+<section class="slide dark" data-title="Task 4 · Skill">
+  <div class="head"><p class="eyebrow">Part 3 · Task 4 · 20 min</p><h2>Make it usable every day: a skill or a command</h2></div>
+  <div class="grid2" style="flex:1">
+    <div class="card"><p class="tag">Option A · Skill</p>
+      <p>Open <b>Skills</b> in the top bar. Write when to use it and the steps, including how to run your script.</p>
+      <p>Use <b>Copy install command</b>: it writes the skill to <b>.claude/skills/</b> and <b>.agent/skills/</b>, so all four tools pick it up.</p></div>
+    <div class="card"><p class="tag">Option B · Command or CI job</p>
+      <p>Wrap the workflow as a Gradle task or script, then run it from a <b>GitHub Action</b> on a trigger (new crash, PR opened, nightly).</p>
+      <p>Post results where the team already looks: PR comment or team channel.</p></div>
+  </div>
+  <div class="prompt" data-id="p3-skill" data-lab="Part 3" data-label="Prompt · turn it into a skill">Write .claude/skills/[name]/SKILL.md for the workflow in this folder, and copy it to .agent/skills/[name]/SKILL.md. Description: when a teammate should use it. Steps: how to run it, what inputs it needs, how to check the output, and a "Never" list. Under 40 lines.</div>
+  <aside class="notes">A skill is the lightweight path; a CI job is for things that should run without anyone asking. Either way, open a PR so the team reviews it like code.</aside>
+</section>
+
+<section class="slide accent" data-title="Task 5 · Demo">
+  <div class="head"><p class="eyebrow">Part 3 · Task 5 · 20 min</p><h2>Demo, then decide what we adopt</h2></div>
+  <div class="grid3">
+    <div class="card"><p class="tag">3-minute demo</p><p>Pain point, a live run on one test case, and what surprised you.</p></div>
+    <div class="card"><p class="tag">Numbers</p><p>Time saved per week if it works, cost per run, and how many test cases passed.</p></div>
+    <div class="card"><p class="tag">Decision</p><p>Adopt, improve, or drop. Every “adopt” gets an owner and a date.</p></div>
+  </div>
+  <div class="card"><p class="tag">Leave with</p>
+    <p style="color:var(--ink)">An owner for AGENTS.md and the skills folder · each team’s skill or workflow in a PR · exported prompt histories collected for the team library · a date to review what stuck.</p></div>
+  <aside class="notes">Be honest about drops: an automation that fails half its test cases is not ready, and saying so is a good result. Book the follow-up review before people leave the room.</aside>
+</section>
+
+<!-- 17 CHEATSHEET -->
+<section class="slide" data-title="Take-home prompts">
+  <div class="head"><p class="eyebrow">Take-home</p><h2>Six prompt snippets to reuse every day</h2></div>
+  <div class="grid3" style="gap:20px">
+    <div class="prompt" data-id="snip-ticket" data-lab="Snippets" data-label="New ticket">Ask me up to 5 questions, then write a spec with acceptance criteria. No code yet.</div>
+    <div class="prompt" data-id="snip-bug" data-lab="Snippets" data-label="Any bug">Find the root cause with file and line. Explain in under 10 lines. Don't edit files.</div>
+    <div class="prompt" data-id="snip-fix" data-lab="Snippets" data-label="Before the fix">Write a test that fails for this cause. Then make the smallest change that passes it.</div>
+    <div class="prompt" data-id="snip-tests" data-lab="Snippets" data-label="Tests">List test cases first and wait for my OK. Mock only at system edges.</div>
+    <div class="prompt" data-id="snip-plan" data-lab="Snippets" data-label="Bigger change">Show me a plan, split into slices I can review separately. Wait for my OK.</div>
+    <div class="prompt" data-id="snip-review" data-lab="Snippets" data-label="Before the PR">Review this diff against AGENTS.md. List problems by severity. Don't fix them.</div>
+  </div>
+  <aside class="notes">All of these are also in the Prompts panel, searchable.</aside>
+</section>
+
+<!-- 18 GUARDRAILS -->
+<section class="slide" data-title="Guardrails">
+  <div class="head"><p class="eyebrow">Guardrails</p><h2>Faster only counts if it stays safe</h2></div>
+  <div class="grid2" style="flex:1">
+    <div class="card"><p class="tag">Code</p><p><b>Same review bar for AI code.</b> Whoever opens the PR owns it.</p><p><b>No auto-approve on shared branches.</b> Agents work on feature branches; humans merge.</p><p><b>Small diffs.</b> One slice per PR.</p></div>
+    <div class="card"><p class="tag">Data and secrets</p><p><b>No secrets in prompts, rules or skills.</b> Keys stay in local.properties and the CI vault.</p><p><b>No customer data</b> in prompts, screenshots or logs.</p><p><b>Company accounts only</b>, with the data settings our policy allows.</p></div>
+    <div class="card"><p class="tag">Dependencies</p><p><b>Agents ask before adding libraries.</b> Check a suggested package really exists.</p></div>
+    <div class="card"><p class="tag">Cost</p><p><b>Watch usage.</b> Plan first, then run; stop a run that loops.</p></div>
+  </div>
+  <aside class="notes">Fill in our company AI policy specifics. Prompt history in this page is stored only in the viewer’s browser; nothing is sent anywhere.</aside>
+</section>
+
+<!-- 19 CLOSE -->
+<section class="slide accent" data-title="Close" style="justify-content:center">
+  <p class="eyebrow">One thing to remember</p>
+  <h1 style="max-width:1500px">Specify clearly. Verify always. Let the agent type.</h1>
+  <p style="font-size:30px;max-width:1400px">This week: merge AGENTS.md and your best skill into our real repo, and run one real bug through the lab 2 flow.</p>
+  <aside class="notes">Collect capstone PR links and exported histories before people leave.</aside>
+</section>
+
+</div></div>
+
+<div id="notesbox"><b>Facilitator notes</b><span id="notesText"></span></div>
+
+<div id="nav">
+  <button class="tb" id="prevBtn" title="Previous (←)">‹ Prev</button>
+  <div id="counter">1 / 1</div>
+  <button class="tb" id="nextBtn" title="Next (→)">Next ›</button>
+  <div id="progress"><div></div></div>
+  <span style="font-size:12px;color:#8FA3B8;white-space:nowrap"><span class="kbd">←</span> <span class="kbd">→</span> slides · <span class="kbd">N</span> notes · <span class="kbd">F</span> full screen</span>
+</div>
+
+<div id="drawer">
+  <header><h4 id="dTitle">Prompts</h4><button class="dbtn" id="dClose">Close ✕</button></header>
+  <div class="tabs">
+    <button class="tab" data-panel="library">Prompts</button>
+    <button class="tab" data-panel="history">History</button>
+    <button class="tab" data-panel="tasks">Tasks</button>
+    <button class="tab" data-panel="skills">Skills</button>
+  </div>
+  <div id="dbody"></div>
+</div>
+
+<div id="toast"></div>
+
+<script type="text/plain" id="code-a0-server" data-file="hello_mcp_server.py">
+"""
+Hello-world MCP server.
+
+An MCP server is a small program that offers TOOLS (functions an AI can call),
+RESOURCES (data an AI can read) and PROMPTS (reusable templates) to any MCP client:
+Claude Code, Cursor, Antigravity, Android Studio, Claude Desktop, or your own app.
+
+Install:  pip install "mcp>=2"
+Run:      python hello_mcp_server.py      (it then waits for a client on stdin/stdout)
+Inspect:  npx @modelcontextprotocol/inspector python hello_mcp_server.py
+"""
+from datetime import datetime
+
+from mcp.server.mcpserver import MCPServer  # on mcp 1.x: from mcp.server.fastmcp import FastMCP as MCPServer
+
+server = MCPServer("hello-world", instructions="A tiny demo server: greetings and simple maths.")
+
+
+# ---- TOOLS: functions the AI can call. The docstring and type hints become the tool's description and schema.
+@server.tool()
+def say_hello(name: str) -> str:
+    """Greet a person by name."""
+    return f"Hello, {name}! 👋 Greetings from your first MCP server."
+
+
+@server.tool()
+def add(a: int, b: int) -> int:
+    """Add two whole numbers."""
+    return a + b
+
+
+@server.tool()
+def current_time() -> str:
+    """Return the server's current date and time."""
+    return datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+
+
+# ---- RESOURCE: read-only data the AI (or user) can open, addressed by a URI.
+@server.resource("hello://about")
+def about() -> str:
+    """What this server is."""
+    return "hello-world MCP server: tools say_hello, add, current_time."
+
+
+# ---- PROMPT: a reusable prompt template the client can offer to the user.
+@server.prompt()
+def welcome(team: str) -> str:
+    """Write a short welcome message for a team."""
+    return f"Write a two-line, friendly welcome message for the {team} team. Use say_hello for each person you mention."
+
+
+if __name__ == "__main__":
+    server.run()  # default transport: stdio (the client starts this process and talks over stdin/stdout)
+</script>
+<script type="text/plain" id="code-a0-client" data-file="test_mcp_client.py">
+"""
+Use the hello-world MCP server from your own Python code (this is what IDEs do for you).
+
+Run:  python test_mcp_client.py
+"""
+import asyncio
+import sys
+
+from mcp import ClientSession, StdioServerParameters
+from mcp.client.stdio import stdio_client
+
+SERVER = StdioServerParameters(command=sys.executable, args=["hello_mcp_server.py"])
+
+
+async def main():
+    # 1. Start the server as a child process and connect over stdio
+    async with stdio_client(SERVER) as (read, write):
+        async with ClientSession(read, write) as session:
+            await session.initialize()  # 2. Handshake: client and server agree on capabilities
+
+            tools = await session.list_tools()  # 3. Discover what the server offers
+            print("Tools:", [t.name for t in tools.tools])
+
+            result = await session.call_tool("say_hello", {"name": "Android team"})  # 4. Call a tool
+            print("say_hello ->", result.content[0].text)
+
+            result = await session.call_tool("add", {"a": 20, "b": 22})
+            print("add ->", result.content[0].text)
+
+            about = await session.read_resource("hello://about")  # 5. Read a resource
+            print("hello://about ->", about.contents[0].text)
+
+
+if __name__ == "__main__":
+    asyncio.run(main())
+</script>
+<script type="text/plain" id="code-a0-chat" data-file="groq_chatbot.py">
+"""
+Simple terminal chatbot using Groq.
+
+Install:  pip install groq
+Key:      get one at https://console.groq.com/keys, then
+          macOS/Linux:  export GROQ_API_KEY="gsk_..."
+          Windows PS:   $env:GROQ_API_KEY="gsk_..."
+Run:      python groq_chatbot.py        (type 'exit' to quit, 'reset' to clear memory)
+"""
+import os
+import sys
+
+from groq import Groq
+
+MODEL = os.environ.get("GROQ_MODEL", "llama-3.3-70b-versatile")  # see console.groq.com/docs/models
+SYSTEM = "You are a helpful, concise assistant for an Android development team."
+
+
+def main():
+    if not os.environ.get("GROQ_API_KEY"):
+        sys.exit("Set GROQ_API_KEY first (https://console.groq.com/keys).")
+    client = Groq()  # reads GROQ_API_KEY from the environment
+    history = [{"role": "system", "content": SYSTEM}]  # the bot's memory for this session
+    print(f"Groq chatbot ({MODEL}). Type 'exit' to quit, 'reset' to clear memory.\n")
+
+    while True:
+        user = input("You: ").strip()
+        if user.lower() in {"exit", "quit"}:
+            break
+        if user.lower() == "reset":
+            history = history[:1]
+            print("(memory cleared)\n")
+            continue
+        if not user:
+            continue
+
+        history.append({"role": "user", "content": user})
+        print("Bot: ", end="", flush=True)
+        reply = ""
+        stream = client.chat.completions.create(model=MODEL, messages=history,
+                                                temperature=0.5, stream=True)
+        for chunk in stream:  # print words as they arrive
+            piece = chunk.choices[0].delta.content or ""
+            reply += piece
+            print(piece, end="", flush=True)
+        print("\n")
+        history.append({"role": "assistant", "content": reply})
+
+
+if __name__ == "__main__":
+    main()
+</script>
+<script type="text/plain" id="code-a0-mcpchat" data-file="groq_mcp_chatbot.py">
+"""
+Groq chatbot that can USE the hello-world MCP server's tools.
+
+How it works:
+  1. Start the MCP server and list its tools.
+  2. Give those tool descriptions to Groq.
+  3. If Groq asks for a tool, call it on the MCP server and send the result back.
+  4. Repeat until Groq answers in plain text.
+
+Install:  pip install groq "mcp>=2"
+Run:      python groq_mcp_chatbot.py      (needs GROQ_API_KEY; hello_mcp_server.py in the same folder)
+Try:      "Say hello to Sara and Ali"   ·   "What is 1234 + 4321?"   ·   "What time is it?"
+"""
+import asyncio
+import json
+import os
+import sys
+
+from groq import Groq
+from mcp import ClientSession, StdioServerParameters
+from mcp.client.stdio import stdio_client
+
+MODEL = os.environ.get("GROQ_MODEL", "llama-3.3-70b-versatile")
+SERVER = StdioServerParameters(command=sys.executable, args=["hello_mcp_server.py"])
+MAX_TOOL_ROUNDS = 5  # guardrail so a confused model can't loop forever
+
+
+def to_groq_tools(mcp_tools):
+    """Convert MCP tool definitions into the JSON-schema format Groq expects."""
+    def schema(t):  # mcp 2.x calls it input_schema, mcp 1.x inputSchema
+        return (getattr(t, "input_schema", None) or getattr(t, "inputSchema", None)
+                or {"type": "object", "properties": {}})
+    return [{"type": "function",
+             "function": {"name": t.name, "description": t.description or "", "parameters": schema(t)}}
+            for t in mcp_tools]
+
+
+async def answer(client, session, tools, history):
+    """One user turn: let the model call MCP tools until it gives a text answer."""
+    for _ in range(MAX_TOOL_ROUNDS):
+        resp = client.chat.completions.create(model=MODEL, messages=history, tools=tools, tool_choice="auto")
+        msg = resp.choices[0].message
+        if not msg.tool_calls:
+            history.append({"role": "assistant", "content": msg.content or ""})
+            return msg.content or ""
+
+        history.append({"role": "assistant", "content": msg.content or "",
+                        "tool_calls": [{"id": c.id, "type": "function",
+                                        "function": {"name": c.function.name, "arguments": c.function.arguments}}
+                                       for c in msg.tool_calls]})
+        for call in msg.tool_calls:
+            args = json.loads(call.function.arguments or "{}")
+            print(f"  [tool] {call.function.name}({args})")
+            result = await session.call_tool(call.function.name, args)
+            text = "\n".join(getattr(c, "text", str(c)) for c in result.content)
+            history.append({"role": "tool", "tool_call_id": call.id, "content": text})
+    return "(stopped: too many tool calls)"
+
+
+async def main():
+    if not os.environ.get("GROQ_API_KEY"):
+        sys.exit("Set GROQ_API_KEY first (https://console.groq.com/keys).")
+    client = Groq()
+    async with stdio_client(SERVER) as (read, write):
+        async with ClientSession(read, write) as session:
+            await session.initialize()
+            tools = to_groq_tools((await session.list_tools()).tools)
+            print(f"Connected to MCP server. Tools: {[t['function']['name'] for t in tools]}")
+            print(f"Model: {MODEL}. Type 'exit' to quit.\n")
+            history = [{"role": "system", "content": "You are a friendly assistant. Use the tools when they help."}]
+            while True:
+                user = input("You: ").strip()
+                if user.lower() in {"exit", "quit"}:
+                    break
+                if user:
+                    history.append({"role": "user", "content": user})
+                    print("Bot:", await answer(client, session, tools, history), "\n")
+
+
+if __name__ == "__main__":
+    asyncio.run(main())
+</script>
+<script type="text/plain" id="code-a0-kt-gradle" data-file="build.gradle.kts">
+plugins {
+    kotlin("jvm") version "2.3.20"
+    id("com.gradleup.shadow") version "8.3.9"   // builds one runnable jar with all dependencies
+    application
+}
+
+repositories { mavenCentral() }
+
+dependencies {
+    // Official MCP Kotlin SDK (client + server). Check the latest version:
+    // https://central.sonatype.com/artifact/io.modelcontextprotocol/kotlin-sdk
+    implementation("io.modelcontextprotocol:kotlin-sdk:0.16.0")
+    // Logs go to stderr, so they never corrupt the MCP stdio channel
+    implementation("org.slf4j:slf4j-simple:2.0.17")
+}
+
+kotlin { jvmToolchain(17) }
+
+application {
+    // Pick which program to run:  ./gradlew run -Pmain=GroqChatbotKt
+    mainClass.set(providers.gradleProperty("main").getOrElse("HelloServerKt"))
+}
+
+tasks.named<JavaExec>("run") {
+    standardInput = System.`in`   // lets the chatbots read what you type
+}
+</script>
+<script type="text/plain" id="code-a0-kt-server" data-file="HelloServer.kt">
+// Hello-world MCP server in Kotlin.
+//
+// An MCP server offers TOOLS (functions an AI can call) to any MCP client:
+// Claude Code, Cursor, Antigravity, Android Studio, Claude Desktop, or your own app.
+// The client starts this program and talks to it over stdin/stdout (the "stdio" transport).
+//
+// Build:  ./gradlew shadowJar
+// Run:    java -cp build/libs/kotlin-mcp-groq-all.jar HelloServerKt
+// Never println() in this file: stdout is the MCP channel. Log with System.err.
+
+import io.modelcontextprotocol.kotlin.sdk.server.Server
+import io.modelcontextprotocol.kotlin.sdk.server.ServerOptions
+import io.modelcontextprotocol.kotlin.sdk.server.StdioServerTransport
+import io.modelcontextprotocol.kotlin.sdk.types.CallToolResult
+import io.modelcontextprotocol.kotlin.sdk.types.Implementation
+import io.modelcontextprotocol.kotlin.sdk.types.ServerCapabilities
+import io.modelcontextprotocol.kotlin.sdk.types.TextContent
+import io.modelcontextprotocol.kotlin.sdk.types.ToolSchema
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.runBlocking
+import kotlinx.io.asSink
+import kotlinx.io.asSource
+import kotlinx.io.buffered
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.jsonPrimitive
+import kotlinx.serialization.json.longOrNull
+import kotlinx.serialization.json.put
+import kotlinx.serialization.json.putJsonObject
+import java.time.LocalDateTime
+import java.time.format.DateTimeFormatter
+
+fun main() = runBlocking {
+    val server = Server(
+        serverInfo = Implementation(name = "hello-world-kotlin", version = "1.0.0"),
+        options = ServerOptions(
+            capabilities = ServerCapabilities(tools = ServerCapabilities.Tools(listChanged = true)),
+        ),
+    )
+
+    // TOOL 1: the name, description and input schema are what the AI reads to decide when to call it.
+    server.addTool(
+        name = "say_hello",
+        description = "Greet a person by name.",
+        inputSchema = ToolSchema(
+            properties = buildJsonObject {
+                putJsonObject("name") {
+                    put("type", "string")
+                    put("description", "Who to greet")
+                }
+            },
+            required = listOf("name"),
+        ),
+    ) { request ->
+        val name = request.arguments?.get("name")?.jsonPrimitive?.content ?: "there"
+        CallToolResult(content = listOf(TextContent("Hello, $name! 👋 Greetings from your Kotlin MCP server.")))
+    }
+
+    // TOOL 2: numbers come in as JSON; read them with longOrNull.
+    server.addTool(
+        name = "add",
+        description = "Add two whole numbers.",
+        inputSchema = ToolSchema(
+            properties = buildJsonObject {
+                putJsonObject("a") { put("type", "integer") }
+                putJsonObject("b") { put("type", "integer") }
+            },
+            required = listOf("a", "b"),
+        ),
+    ) { request ->
+        val a = request.arguments?.get("a")?.jsonPrimitive?.longOrNull
+        val b = request.arguments?.get("b")?.jsonPrimitive?.longOrNull
+        if (a == null || b == null) {
+            CallToolResult(content = listOf(TextContent("Please give two whole numbers a and b.")), isError = true)
+        } else {
+            CallToolResult(content = listOf(TextContent((a + b).toString())))
+        }
+    }
+
+    // TOOL 3: no inputs.
+    server.addTool(
+        name = "current_time",
+        description = "Return the server's current date and time.",
+        inputSchema = ToolSchema(properties = buildJsonObject { }),
+    ) { _ ->
+        val now = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"))
+        CallToolResult(content = listOf(TextContent(now)))
+    }
+
+    // Talk MCP over stdin/stdout, and keep running until the client disconnects.
+    val transport = StdioServerTransport(
+        inputStream = System.`in`.asSource().buffered(),
+        outputStream = System.out.asSink().buffered(),
+    )
+    val session = server.createSession(transport)
+    val done = Job()
+    session.onClose { done.complete() }
+    System.err.println("hello-world-kotlin MCP server running on stdio")
+    done.join()
+}
+</script>
+<script type="text/plain" id="code-a0-kt-groq" data-file="Groq.kt">
+// Tiny Groq client using only the JDK's HttpClient and kotlinx.serialization JSON.
+// Groq's API is OpenAI-compatible: POST https://api.groq.com/openai/v1/chat/completions
+
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.contentOrNull
+import kotlinx.serialization.json.jsonArray
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
+import kotlinx.serialization.json.put
+import java.net.URI
+import java.net.http.HttpClient
+import java.net.http.HttpRequest
+import java.net.http.HttpResponse
+import kotlin.system.exitProcess
+
+object Groq {
+    // Change with the GROQ_MODEL environment variable. Current models: https://console.groq.com/docs/models
+    val model: String = System.getenv("GROQ_MODEL") ?: "llama-3.3-70b-versatile"
+
+    private const val URL = "https://api.groq.com/openai/v1/chat/completions"
+    private val http = HttpClient.newHttpClient()
+    private val key: String by lazy {
+        System.getenv("GROQ_API_KEY") ?: run {
+            System.err.println("Set GROQ_API_KEY first (https://console.groq.com/keys).")
+            exitProcess(1)
+        }
+    }
+
+    private fun request(body: JsonObject): HttpRequest =
+        HttpRequest.newBuilder(URI(URL))
+            .header("Authorization", "Bearer $key")
+            .header("Content-Type", "application/json")
+            .POST(HttpRequest.BodyPublishers.ofString(body.toString()))
+            .build()
+
+    /** One complete reply. Returns the "message" object (role, content, maybe tool_calls). */
+    fun chat(body: JsonObject): JsonObject {
+        val res = http.send(request(body), HttpResponse.BodyHandlers.ofString())
+        check(res.statusCode() == 200) { "Groq error ${res.statusCode()}: ${res.body()}" }
+        val json = Json.parseToJsonElement(res.body()).jsonObject
+        return json["choices"]!!.jsonArray[0].jsonObject["message"]!!.jsonObject
+    }
+
+    /** Streaming reply: calls onToken for each piece of text as it arrives, returns the full text. */
+    fun stream(body: JsonObject, onToken: (String) -> Unit): String {
+        val streamingBody = JsonObject(body + ("stream" to JsonPrimitive(true)))
+        val res = http.send(request(streamingBody), HttpResponse.BodyHandlers.ofLines())
+        if (res.statusCode() != 200) {
+            error("Groq error ${res.statusCode()}: ${res.body().toList().joinToString("\n")}")
+        }
+        val full = StringBuilder()
+        res.body().forEach { line ->
+            if (!line.startsWith("data: ")) return@forEach
+            val data = line.removePrefix("data: ").trim()
+            if (data == "[DONE]") return@forEach
+            val delta = Json.parseToJsonElement(data).jsonObject["choices"]?.jsonArray?.firstOrNull()
+                ?.jsonObject?.get("delta")?.jsonObject
+            val piece = delta?.get("content")?.jsonPrimitive?.contentOrNull ?: return@forEach
+            full.append(piece)
+            onToken(piece)
+        }
+        return full.toString()
+    }
+}
+
+/** Helper to build a chat message. */
+fun message(role: String, content: String): JsonObject = buildJsonObject {
+    put("role", role)
+    put("content", content)
+}
+</script>
+<script type="text/plain" id="code-a0-kt-chat" data-file="GroqChatbot.kt">
+// Simple terminal chatbot using Groq, with memory and streaming.
+//
+// Run:  export GROQ_API_KEY="gsk_..."
+//       ./gradlew run -Pmain=GroqChatbotKt --console=plain -q
+// Type 'exit' to quit, 'reset' to clear memory.
+
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.put
+
+fun main() {
+    val history = mutableListOf<JsonObject>(
+        message("system", "You are a helpful, concise assistant for an Android development team."),
+    )
+    println("Groq chatbot (${Groq.model}). Type 'exit' to quit, 'reset' to clear memory.\n")
+
+    while (true) {
+        print("You: ")
+        val user = readlnOrNull()?.trim() ?: break
+        when {
+            user.isEmpty() -> continue
+            user.lowercase() in setOf("exit", "quit") -> break
+            user.lowercase() == "reset" -> {
+                history.subList(1, history.size).clear()   // keep only the system message
+                println("(memory cleared)\n")
+                continue
+            }
+        }
+        history += message("user", user)
+
+        print("Bot: ")
+        val body = buildJsonObject {
+            put("model", Groq.model)
+            put("temperature", 0.5)
+            put("messages", JsonArray(history))
+        }
+        val reply = Groq.stream(body) { piece -> print(piece); System.out.flush() }
+        println("\n")
+        history += message("assistant", reply)
+    }
+}
+</script>
+<script type="text/plain" id="code-a0-kt-mcpchat" data-file="GroqMcpChatbot.kt">
+// Groq chatbot that USES the Kotlin hello-world MCP server's tools.
+//
+// How it works:
+//   1. Start the MCP server as a child process and connect to it over stdio.
+//   2. Give the server's tool descriptions to Groq.
+//   3. If Groq asks for a tool, call it on the MCP server and send the result back.
+//   4. Repeat until Groq answers in plain text (max MAX_TOOL_ROUNDS times).
+//
+// Run:  ./gradlew shadowJar
+//       export GROQ_API_KEY="gsk_..."
+//       ./gradlew run -Pmain=GroqMcpChatbotKt --console=plain -q
+// Try:  "Say hello to Sara and Ali"  ·  "What is 1234 + 4321?"  ·  "What time is it?"
+
+import io.modelcontextprotocol.kotlin.sdk.client.Client
+import io.modelcontextprotocol.kotlin.sdk.client.StdioClientTransport
+import io.modelcontextprotocol.kotlin.sdk.types.Implementation
+import io.modelcontextprotocol.kotlin.sdk.types.TextContent
+import kotlinx.coroutines.runBlocking
+import kotlinx.io.asSink
+import kotlinx.io.asSource
+import kotlinx.io.buffered
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonNull
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.booleanOrNull
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.contentOrNull
+import kotlinx.serialization.json.doubleOrNull
+import kotlinx.serialization.json.jsonArray
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
+import kotlinx.serialization.json.longOrNull
+import kotlinx.serialization.json.put
+import kotlinx.serialization.json.putJsonObject
+
+private const val MAX_TOOL_ROUNDS = 5   // guardrail so a confused model can't loop forever
+
+// The command that starts the server. Override with MCP_SERVER_CMD, e.g. "python hello_mcp_server.py".
+private val serverCommand: List<String> =
+    System.getenv("MCP_SERVER_CMD")?.split(" ")
+        ?: listOf("java", "-cp", "build/libs/kotlin-mcp-groq-all.jar", "HelloServerKt")
+
+/** JSON from the model -> plain Kotlin values for callTool. */
+private fun JsonElement.toKotlin(): Any? = when (this) {
+    is JsonNull -> null
+    is JsonPrimitive -> if (isString) content else booleanOrNull ?: longOrNull ?: doubleOrNull ?: content
+    is JsonObject -> mapValues { it.value.toKotlin() }
+    is JsonArray -> map { it.toKotlin() }
+    else -> toString()
+}
+
+fun main() = runBlocking {
+    // 1. Start the MCP server and connect
+    val process = ProcessBuilder(serverCommand)
+        .redirectError(ProcessBuilder.Redirect.INHERIT)   // show the server's logs in this terminal
+        .start()
+    val mcp = Client(clientInfo = Implementation(name = "groq-mcp-chatbot", version = "1.0.0"))
+    mcp.connect(
+        StdioClientTransport(
+            input = process.inputStream.asSource().buffered(),
+            output = process.outputStream.asSink().buffered(),
+        )
+    )
+
+    // 2. Describe the server's tools to Groq in its JSON-schema format
+    val mcpTools = mcp.listTools()?.tools ?: emptyList()
+    val groqTools = JsonArray(mcpTools.map { tool ->
+        buildJsonObject {
+            put("type", "function")
+            putJsonObject("function") {
+                put("name", tool.name)
+                put("description", tool.description ?: "")
+                putJsonObject("parameters") {
+                    put("type", "object")
+                    put("properties", tool.inputSchema?.properties ?: JsonObject(emptyMap()))
+                    tool.inputSchema?.required?.let { req -> put("required", JsonArray(req.map { JsonPrimitive(it) })) }
+                }
+            }
+        }
+    })
+    println("Connected to MCP server. Tools: ${mcpTools.map { it.name }}")
+    println("Model: ${Groq.model}. Type 'exit' to quit.\n")
+
+    val history = mutableListOf<JsonElement>(
+        message("system", "You are a friendly assistant. Use the tools when they help."),
+    )
+
+    while (true) {
+        print("You: ")
+        val user = readlnOrNull()?.trim() ?: break
+        if (user.isEmpty()) continue
+        if (user.lowercase() in setOf("exit", "quit")) break
+        history += message("user", user)
+
+        var answer = "(stopped: too many tool calls)"
+        for (round in 1..MAX_TOOL_ROUNDS) {
+            // 3. Ask Groq, offering the tools
+            val msg = Groq.chat(buildJsonObject {
+                put("model", Groq.model)
+                put("messages", JsonArray(history))
+                put("tools", groqTools)
+                put("tool_choice", "auto")
+            })
+            val toolCalls = msg["tool_calls"]?.takeIf { it !is JsonNull }?.jsonArray
+            val text = msg["content"]?.jsonPrimitive?.contentOrNull ?: ""
+            if (toolCalls.isNullOrEmpty()) {           // plain answer: done
+                history += message("assistant", text)
+                answer = text
+                break
+            }
+
+            // 4. Run each requested tool on the MCP server and send the results back
+            history += buildJsonObject {
+                put("role", "assistant")
+                put("content", text)
+                put("tool_calls", toolCalls)
+            }
+            for (call in toolCalls) {
+                val id = call.jsonObject["id"]!!.jsonPrimitive.content
+                val fn = call.jsonObject["function"]!!.jsonObject
+                val name = fn["name"]!!.jsonPrimitive.content
+                val argsJson = fn["arguments"]?.jsonPrimitive?.contentOrNull?.takeIf { it.isNotBlank() } ?: "{}"
+                val args = Json.parseToJsonElement(argsJson).jsonObject.mapValues { it.value.toKotlin() }
+                println("  [tool] $name($args)")
+
+                val result = mcp.callTool(name, args)
+                val resultText = result?.content?.filterIsInstance<TextContent>()?.joinToString("\n") { "${it.text}" }
+                    ?: "(no result)"
+                history += buildJsonObject {
+                    put("role", "tool")
+                    put("tool_call_id", id)
+                    put("content", resultText)
+                }
+            }
+        }
+        println("Bot: $answer\n")
+    }
+
+    process.destroy()   // stop the MCP server when the chat ends
+}
+</script>
+<script type="text/plain" id="code-a2" data-file="a2_build_doctor.py">
+# Task A2 · Build-doctor agent (LangChain create_agent)
+# pip install -U langchain langchain-openai langchain-anthropic
+import os
+import subprocess
+from pathlib import Path
+
+from langchain.agents import create_agent
+from langchain.chat_models import init_chat_model
+from langchain_core.tools import tool
+from langchain_openai import ChatOpenAI
+
+REPO = Path(".").resolve()
+ALLOWED_TASKS = {"assembleDebug", "testDebugUnitTest", "lint"}
+
+
+@tool
+def read_file(path: str) -> str:
+    """Read a text file inside the repo, e.g. feature/cart/build.gradle.kts."""
+    p = (REPO / path).resolve()
+    if REPO not in p.parents and p != REPO:
+        return "Refused: path is outside the repo."
+    return p.read_text(encoding="utf-8", errors="replace")[:8000]
+
+
+@tool
+def run_gradle(module: str, task: str) -> str:
+    """Run one allowed Gradle task (assembleDebug, testDebugUnitTest, lint) on a module like :feature:cart. Returns the last 80 lines of output."""
+    if task not in ALLOWED_TASKS:
+        return f"Refused: task must be one of {sorted(ALLOWED_TASKS)}."
+    if not module.startswith(":"):
+        return "Refused: module must look like :feature:cart."
+    out = subprocess.run(["./gradlew", f"{module}:{task}", "--console=plain"],
+                         cwd=REPO, capture_output=True, text=True, timeout=900)
+    return "\n".join((out.stdout + out.stderr).splitlines()[-80:])
+
+
+def pick_model():
+    """Foundry Local if FOUNDRY_LOCAL_URL is set (see `foundry service status`), else a cloud model."""
+    url = os.environ.get("FOUNDRY_LOCAL_URL")  # e.g. http://localhost:<port>/v1
+    if url:
+        return ChatOpenAI(base_url=url, api_key="not-needed",
+                          model=os.environ["FOUNDRY_LOCAL_MODEL"])
+    return init_chat_model("anthropic:claude-sonnet-4-6")  # needs ANTHROPIC_API_KEY
+
+
+agent = create_agent(
+    model=pick_model(),
+    tools=[read_file, run_gradle],
+    system_prompt=(
+        "You are a build doctor for an Android app. Build or test the module, "
+        "read the files the errors point to, find the root cause and explain "
+        "the fix in under 10 lines. Do not invent files. You cannot edit code."
+    ),
+)
+
+if __name__ == "__main__":
+    result = agent.invoke({"messages": [{"role": "user",
+        "content": "Why does :feature:cart fail its unit tests?"}]})
+    print(result["messages"][-1].content)
+</script>
+<script type="text/plain" id="code-a3" data-file="a3_android_mcp.py">
+# Task A3 · MCP server that gives ANY agent safe Android tools
+# pip install -U "mcp>=2"      (on mcp 1.x use: from mcp.server.fastmcp import FastMCP)
+import subprocess
+from pathlib import Path
+
+from mcp.server.mcpserver import MCPServer
+
+REPO = Path(__file__).resolve().parent
+ALLOWED_TASKS = {"assembleDebug", "testDebugUnitTest", "lint"}
+server = MCPServer("android-tools", instructions="Safe Gradle and device tools for the ShopLite repo.")
+
+
+@server.tool()
+def gradle(module: str, task: str) -> str:
+    """Run an allowed Gradle task (assembleDebug, testDebugUnitTest, lint) on a module like :feature:cart. Returns the last 80 lines."""
+    if task not in ALLOWED_TASKS or not module.startswith(":"):
+        return f"Refused. Module like :feature:cart, task one of {sorted(ALLOWED_TASKS)}."
+    out = subprocess.run(["./gradlew", f"{module}:{task}", "--console=plain"],
+                         cwd=REPO, capture_output=True, text=True, timeout=900)
+    return "\n".join((out.stdout + out.stderr).splitlines()[-80:])
+
+
+@server.tool()
+def logcat_errors(lines: int = 200) -> str:
+    """Return recent error-level Logcat lines from the connected emulator (max 500)."""
+    lines = max(1, min(int(lines), 500))
+    out = subprocess.run(["adb", "logcat", "-d", "*:E", "-t", str(lines)],
+                         capture_output=True, text=True, timeout=60)
+    return out.stdout[-12000:] or out.stderr or "No errors."
+
+
+if __name__ == "__main__":
+    server.run()  # stdio transport: the IDE starts and talks to this process
+</script>
+<script type="text/plain" id="code-a4" data-file="a4_release_notes.py">
+# Task A4 · Release-notes workflow with memory and a human approval step (LangGraph)
+# pip install -U langgraph langchain langchain-anthropic
+import subprocess
+from typing import TypedDict
+
+from langchain.chat_models import init_chat_model
+from langgraph.checkpoint.memory import InMemorySaver
+from langgraph.graph import END, START, StateGraph
+from langgraph.types import Command, interrupt
+
+llm = init_chat_model("anthropic:claude-sonnet-4-6")
+
+
+class Notes(TypedDict, total=False):
+    since_tag: str
+    commits: str
+    draft: str
+    feedback: str
+    approved: bool
+
+
+def collect(s: Notes):
+    log = subprocess.run(["git", "log", f"{s['since_tag']}..HEAD", "--pretty=%s"],
+                         capture_output=True, text=True).stdout
+    return {"commits": log}
+
+
+def write(s: Notes):
+    prompt = ("Write Play Store release notes (max 500 characters, friendly, no ticket IDs) "
+              f"from these commits:\n{s['commits']}")
+    if s.get("feedback"):
+        prompt += f"\n\nPrevious draft:\n{s['draft']}\nReviewer feedback: {s['feedback']}"
+    return {"draft": llm.invoke(prompt).content}
+
+
+def review(s: Notes):
+    answer = interrupt({"draft": s["draft"], "ask": "Type 'ok' to approve, or write feedback."})
+    if str(answer).strip().lower() == "ok":
+        return {"approved": True}
+    return {"approved": False, "feedback": answer}
+
+
+def after_review(s: Notes):
+    return END if s.get("approved") else "write"
+
+
+g = StateGraph(Notes)
+g.add_node("collect", collect)
+g.add_node("write", write)
+g.add_node("review", review)
+g.add_edge(START, "collect")
+g.add_edge("collect", "write")
+g.add_edge("write", "review")
+g.add_conditional_edges("review", after_review, ["write", END])
+app = g.compile(checkpointer=InMemorySaver())  # memory: state survives the pause
+
+if __name__ == "__main__":
+    cfg = {"configurable": {"thread_id": "release-2.4.0"}}
+    state = app.invoke({"since_tag": "v2.3.0"}, cfg)
+    while "__interrupt__" in state:
+        print("\n--- DRAFT ---\n" + state["__interrupt__"][0].value["draft"])
+        state = app.invoke(Command(resume=input("\nok / feedback: ")), cfg)
+    print("\nApproved:\n" + state["draft"])
+</script>
+<script type="text/plain" id="code-a5" data-file="a5_crash_team.py">
+# Task A5 · Multi-agent system: a supervisor routes a crash to specialist agents (LangGraph)
+# pip install -U langgraph langchain langchain-anthropic
+from typing import TypedDict
+
+from langchain.chat_models import init_chat_model
+from langgraph.graph import END, START, StateGraph
+
+llm = init_chat_model("anthropic:claude-sonnet-4-6")
+SPECIALISTS = ["triager", "test_writer", "reviewer"]
+
+
+class Case(TypedDict, total=False):
+    crash: str
+    triage: str
+    test: str
+    review: str
+    next: str
+    steps: int
+
+
+def supervisor(s: Case):
+    steps = s.get("steps", 0) + 1
+    if steps > 6:  # guardrail: never loop forever
+        return {"next": "done", "steps": steps}
+    have = {k: bool(s.get(k)) for k in ("triage", "test", "review")}
+    reply = llm.invoke(
+        "You manage an Android crash team: triager (root cause), test_writer "
+        "(failing JUnit test), reviewer (checks test matches cause). "
+        f"Work done so far: {have}. Reply with ONE word: triager, test_writer, reviewer or done."
+    ).content.strip().lower()
+    choice = next((w for w in SPECIALISTS + ["done"] if w in reply), "done")
+    return {"next": choice, "steps": steps}
+
+
+def triager(s: Case):
+    return {"triage": llm.invoke(f"Root cause of this Android crash, file and line, 5 lines max:\n{s['crash']}").content}
+
+
+def test_writer(s: Case):
+    return {"test": llm.invoke(f"Write one JUnit 4 + mockito-kotlin test that fails for this cause:\n{s['triage']}").content}
+
+
+def reviewer(s: Case):
+    return {"review": llm.invoke(f"Does this test prove this cause? Answer yes/no + 2 lines.\nCause:\n{s['triage']}\nTest:\n{s['test']}").content}
+
+
+g = StateGraph(Case)
+g.add_node("supervisor", supervisor)
+for name, fn in [("triager", triager), ("test_writer", test_writer), ("reviewer", reviewer)]:
+    g.add_node(name, fn)
+    g.add_edge(name, "supervisor")  # every specialist reports back to the supervisor
+g.add_edge(START, "supervisor")
+g.add_conditional_edges("supervisor", lambda s: s["next"],
+                        {"triager": "triager", "test_writer": "test_writer",
+                         "reviewer": "reviewer", "done": END})
+app = g.compile()
+
+if __name__ == "__main__":
+    out = app.invoke({"crash": open("crash.txt").read()})
+    for k in ("triage", "test", "review"):
+        print(f"\n=== {k.upper()} ===\n{out.get(k, '(not run)')}")
+</script>
+<script type="text/plain" id="code-a6" data-file="a6_eval.py">
+# Task A6 · Tiny eval: same cases, local model vs cloud model
+# pip install -U langchain langchain-openai langchain-anthropic
+import json
+import os
+import time
+
+from langchain.chat_models import init_chat_model
+from langchain_openai import ChatOpenAI
+
+MODELS = {"cloud": init_chat_model("anthropic:claude-sonnet-4-6")}  # needs ANTHROPIC_API_KEY
+if os.environ.get("FOUNDRY_LOCAL_URL"):  # see `foundry service status`
+    MODELS["local"] = ChatOpenAI(base_url=os.environ["FOUNDRY_LOCAL_URL"], api_key="not-needed",
+                                 model=os.environ["FOUNDRY_LOCAL_MODEL"])
+
+# cases.json: [{"input": "...stack trace...", "must_mention": ["CartRepository", "null"]}, ...]
+with open("cases.json", encoding="utf-8") as f:
+    CASES = json.load(f)
+
+for name, model in MODELS.items():
+    passed, t0 = 0, time.time()
+    for case in CASES:
+        answer = model.invoke(f"Root cause of this Android crash in 5 lines:\n{case['input']}").content.lower()
+        ok = all(word.lower() in answer for word in case["must_mention"])
+        passed += ok
+        print(f"[{name}] {'PASS' if ok else 'FAIL'}: {case['input'][:50]!r}")
+    print(f"== {name}: {passed}/{len(CASES)} passed in {time.time() - t0:.1f}s\n")
+</script>
+<script type="text/plain" id="code-a7" data-file="a7_agentcore_app.py">
+# Task A7 (stretch) · Host the crash team on Amazon Bedrock AgentCore Runtime
+# pip install -U bedrock-agentcore langgraph langchain langchain-aws
+# On AWS, point a5_crash_team.py at a Bedrock model, e.g.
+#   llm = init_chat_model("bedrock_converse:<model-id-your-account-can-use>")
+from bedrock_agentcore.runtime import BedrockAgentCoreApp
+
+from a5_crash_team import app as crash_team
+
+app = BedrockAgentCoreApp()
+
+
+@app.entrypoint
+def invoke(payload):
+    """AgentCore calls this with the request JSON, e.g. {"crash": "<stack trace>"}."""
+    out = crash_team.invoke({"crash": payload.get("crash", "")})
+    return {k: out.get(k) for k in ("triage", "test", "review")}
+
+
+if __name__ == "__main__":
+    app.run()  # local test: POST {"crash": "..."} to http://localhost:8080/invocations
+</script>
+<script type="text/plain" id="code-a1" data-file="android-reviewer.md">
+---
+name: android-reviewer
+description: Reviews Android code changes against AGENTS.md before a pull request. Use after finishing a change, or when asked to review a branch.
+tools: Read, Grep, Glob, Bash
+---
+You are a senior Android reviewer for ShopLite.
+
+1. Run `git diff main...HEAD` to see the change.
+2. Check it against AGENTS.md: architecture, UiState, DI, naming, test tags.
+3. Check tests: new logic has unit tests; UI changes have a UI test or a stated reason.
+4. Look for: hard-coded colours or strings, new dependencies, secrets, I/O on the main thread, unsafe null handling.
+5. Report problems by severity (blocker, major, minor) with file:line and a one-line fix idea.
+
+Never edit files. If nothing is wrong, say so in one line.
+</script>
+<script type="text/plain" id="code-a3json" data-file="mcp.json">
+{
+  "mcpServers": {
+    "android-tools": {
+      "command": "python",
+      "args": ["a3_android_mcp.py"]
+    }
+  }
+}
+</script>
+<script type="text/plain" id="code-a6cases" data-file="cases.json">
+[
+  {"input": "java.lang.NullPointerException at com.shoplite.cart.CartRepository.total(CartRepository.kt:42)", "must_mention": ["CartRepository", "null"]},
+  {"input": "java.lang.IllegalStateException: Cannot access database on the main thread at com.shoplite.core.data.OrderDao.getAll", "must_mention": ["main thread", "Dispatchers.IO"]}
+]
+</script>
+
+<script>
+(function(){
+  'use strict';
+  /* ---------- storage (works in file:// and hosted; falls back to memory) ---------- */
+  var mem = {};
+  function load(key, def){ try{ var v = localStorage.getItem(key); return v ? JSON.parse(v) : def; }catch(e){ return mem[key] || def; } }
+  function save(key, val){ mem[key] = val; try{ localStorage.setItem(key, JSON.stringify(val)); }catch(e){} }
+  var K_HIST='aiAndroidLab.history', K_SKILLS='aiAndroidLab.skills', K_EDITS='aiAndroidLab.edits', K_MINE='aiAndroidLab.myPrompts', K_SLIDE='aiAndroidLab.slide';
+
+  /* ---------- helpers ---------- */
+  function esc(s){ return String(s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+  function toast(msg){ var t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(toast._t); toast._t=setTimeout(function(){t.classList.remove('show');},1600); }
+  function copyText(text){
+    if (navigator.clipboard && window.isSecureContext){ return navigator.clipboard.writeText(text).catch(function(){ return fallback(text); }); }
+    return Promise.resolve(fallback(text));
+    function fallback(t){ var ta=document.createElement('textarea'); ta.value=t; ta.style.position='fixed'; ta.style.opacity='0'; document.body.appendChild(ta); ta.select(); try{document.execCommand('copy');}catch(e){} document.body.removeChild(ta); }
+  }
+  function download(name, text, type){ var b=new Blob([text],{type:type||'text/markdown'}); var a=document.createElement('a'); a.href=URL.createObjectURL(b); a.download=name; document.body.appendChild(a); a.click(); setTimeout(function(){URL.revokeObjectURL(a.href); a.remove();},500); }
+  function stamp(ts){ var d=new Date(ts); return d.toLocaleDateString()+' '+d.toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}); }
+  function slug(s){ return String(s).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,60) || 'my-skill'; }
+  var ICON_COPY='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>';
+  var ICON_EDIT='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>';
+  var ICON_CHECK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6L9 17l-5-5"/></svg>';
+
+  /* ---------- prompts on slides ---------- */
+  var PROMPTS = [];   // {id, lab, label, text, original, el}
+  var edits = load(K_EDITS, {});
+  document.querySelectorAll('.prompt').forEach(function(box){
+    var original = box.textContent.replace(/^\s+|\s+$/g,'');
+    var id = box.dataset.id, lab = box.dataset.lab, label = box.dataset.label || 'Prompt';
+    var text = edits[id] || original;
+    box.innerHTML = '<div class="ph"><span class="pl">'+esc(label)+'</span>'+
+      '<button class="pbtn edit" title="Edit this prompt before copying">'+ICON_EDIT+'<span>Edit</span></button>'+
+      '<button class="pbtn copy" title="Copy prompt">'+ICON_COPY+'<span>Copy</span></button></div>'+
+      '<pre spellcheck="false"></pre>';
+    var pre = box.querySelector('pre'); pre.textContent = text;
+    var rec = {id:id, lab:lab, label:label, original:original, el:pre};
+    PROMPTS.push(rec);
+    box.querySelector('.copy').addEventListener('click', function(e){ e.stopPropagation(); doCopy(rec, this); });
+    box.querySelector('.edit').addEventListener('click', function(e){
+      e.stopPropagation();
+      var on = pre.getAttribute('contenteditable') === 'true';
+      if (on){ pre.removeAttribute('contenteditable'); this.querySelector('span').textContent='Edit';
+        var t = pre.innerText.replace(/\s+$/,''); if (t !== original){ edits[id]=t; } else { delete edits[id]; } save(K_EDITS, edits); toast('Prompt saved'); }
+      else { pre.setAttribute('contenteditable','true'); pre.focus(); this.querySelector('span').textContent='Done'; }
+    });
+    pre.addEventListener('keydown', function(e){ e.stopPropagation(); });
+  });
+  function currentText(rec){ return (rec.el ? rec.el.innerText : rec.text).replace(/\s+$/,''); }
+  function doCopy(rec, btn){
+    var text = currentText(rec);
+    copyText(text).then(function(){
+      addHistory({lab:rec.lab, label:rec.label, text:text, promptId:rec.id});
+      if (btn){ var old=btn.innerHTML; btn.classList.add('ok'); btn.innerHTML=ICON_CHECK+'<span>Copied</span>'; setTimeout(function(){btn.classList.remove('ok'); btn.innerHTML=old;},1400); }
+      toast('Copied · added to History');
+    });
+  }
+
+  /* ---------- history ---------- */
+  var history = load(K_HIST, []);
+  function addHistory(entry){
+    entry.ts = Date.now(); entry.id = 'h'+entry.ts+Math.random().toString(36).slice(2,6); entry.note = '';
+    history.unshift(entry); if (history.length > 300) history.length = 300;
+    save(K_HIST, history); updateBadge(); if (panel==='history') render();
+  }
+  function updateBadge(){ document.getElementById('histCount').textContent = history.length; }
+  updateBadge();
+
+  /* ---------- skills ---------- */
+  var BUILTIN_SKILLS = [
+    {name:'android-root-cause-fix', description:'Use when fixing any bug in the Android app. Find the root cause first, prove it with a failing test, then apply the smallest fix.', body:
+'# Root-cause bug fix\n\n1. Reproduce from the report. Collect the stack trace, Logcat and exact steps.\n2. Find the root cause. Explain it in under 10 lines with file and line numbers.\n3. Stop and wait for the user to agree with the diagnosis before editing files.\n4. Write a failing test for that cause: JUnit for logic, Compose test or Espresso for UI. Run it and show it fails.\n5. Make the smallest change that makes the test pass. No unrelated refactors.\n6. Run `./gradlew :<module>:test` and report the result.\n\n## Never\n- Catch and ignore an exception to make a crash go away.\n- Round or format values in the UI to hide a calculation error.\n- Change more than one module unless the user approves.'},
+    {name:'android-viewmodel-tests', description:'Use when writing unit tests for a ViewModel, repository or use case. Lists cases first, then writes JUnit and Mockito tests.', body:
+'# ViewModel unit tests\n\n1. Read the class under test and its dependencies.\n2. List test cases first: happy path, empty, error, boundary, cancellation. Wait for the user to approve the list.\n3. Write tests with JUnit 4, mockito-kotlin and kotlinx-coroutines-test. Use MainDispatcherRule from core/testing.\n4. Mock only system edges (repositories, APIs). Use real objects and fixtures for our own logic.\n5. One behaviour per test. Name tests given_when_then.\n6. Run the tests and show the output.\n7. Tell the user which tests would fail if the main calculation broke.\n\n## Never\n- Assert on private state or call order that does not matter.\n- Use Thread.sleep or real dispatchers.'},
+    {name:'compose-ui-journey-test', description:'Use when writing an instrumented UI test for a user journey in a Compose screen, or an Espresso test for a View-based screen.', body:
+'# UI journey test\n\n1. Write the journey as numbered plain-language steps and confirm them with the user.\n2. Find nodes by test tag. Add missing `Modifier.testTag()` tags using the naming in AGENTS.md.\n3. Use createAndroidComposeRule<MainActivity> with HiltAndroidRule (rule order 0 for Hilt).\n4. For View-based screens, use Espresso with idling resources.\n5. Wait with `waitUntil { condition }`, never Thread.sleep.\n6. Run the test 3 times; report any flakiness.\n\n## Never\n- Find nodes by visible text that is translated.\n- Depend on real network calls; use the fake API module.'},
+    {name:'spec-from-ticket', description:'Use when starting a new ticket or feature. Asks clarifying questions and writes a spec before any code.', body:
+'# Spec from ticket\n\n1. Read the ticket and the related modules.\n2. Ask the user up to 5 questions about behaviour and edge cases. Wait for answers.\n3. Write docs/specs/<ticket>.md with: goal, acceptance criteria, data changes, screens affected, tests needed, out of scope.\n4. Propose how to split the work into slices that can be reviewed separately (data, ViewModel, UI).\n5. Do not write production code until the user approves the spec.'},
+    {name:'review-against-agents-md', description:'Use before opening a pull request. Reviews the branch diff against AGENTS.md and the spec, without fixing anything.', body:
+'# Review against our rules\n\n1. Get the diff of this branch against main.\n2. Check it against AGENTS.md and any spec in docs/specs/.\n3. List problems by severity (blocker, major, minor) with file and line.\n4. Check: tests added for new logic, no hard-coded colours or strings, no new dependencies, no secrets.\n5. Do not edit files. The author decides what to fix.'},
+    {name:'stitch-design-to-compose', description:'Use when implementing a screen from a Stitch design export (DESIGN.md plus image) in Jetpack Compose.', body:
+'# Stitch design to Compose\n\n1. Read DESIGN.md and the screen image in docs/design/.\n2. Map design tokens to our theme (colours, type, shapes). Never hard-code hex values or sizes that exist in the theme.\n3. Build the screen from our existing components first; create new ones only if nothing fits.\n4. Do not copy Stitch\'s exported HTML or web code.\n5. Add @Preview for light, dark, empty and loading states.\n6. Report any part of the design that does not fit our components, instead of guessing.'}
+  ];
+  var mySkills = load(K_SKILLS, []);
+  function skillMd(s){ return '---\nname: '+s.name+'\ndescription: '+s.description.replace(/\n/g,' ')+'\n---\n\n'+s.body.replace(/\s+$/,'')+'\n'; }
+  function installCmd(s){
+    var n = slug(s.name), md = skillMd(s).replace(/^SKILL_EOF$/gm, 'SKILL_EOF ');
+    return '# Run at the ShopLite repo root (macOS, Linux, or Git Bash on Windows)\n'+
+      'mkdir -p .claude/skills/'+n+' .agent/skills/'+n+'\n'+
+      "cat > .claude/skills/"+n+"/SKILL.md <<'SKILL_EOF'\n"+md+'SKILL_EOF\n'+
+      'cp .claude/skills/'+n+'/SKILL.md .agent/skills/'+n+'/SKILL.md\n'+
+      'echo "Installed '+n+' for Claude Code, Cursor, Antigravity and Android Studio"\n';
+  }
+  var myPrompts = load(K_MINE, []);
+
+  /* ---------- drawer ---------- */
+  var drawer=document.getElementById('drawer'), dbody=document.getElementById('dbody'), panel=null, skillDraft=null, filter='';
+  function openPanel(p){
+    if (panel===p && drawer.classList.contains('open')){ closeDrawer(); return; }
+    panel=p; drawer.classList.add('open');
+    document.querySelectorAll('[data-panel]').forEach(function(b){ b.classList.toggle('on', b.dataset.panel===p); });
+    render();
+  }
+  function closeDrawer(){ drawer.classList.remove('open'); panel=null; document.querySelectorAll('[data-panel]').forEach(function(b){b.classList.remove('on');}); }
+  document.querySelectorAll('[data-panel]').forEach(function(b){ b.addEventListener('click', function(){ openPanel(b.dataset.panel); }); });
+  document.getElementById('dClose').addEventListener('click', closeDrawer);
+
+  function render(){
+    var title = {library:'Prompts', history:'Prompt history', skills:'Skills', tasks:'Agent build track'}[panel];
+    document.getElementById('dTitle').textContent = title;
+    drawer.classList.toggle('wide', panel==='tasks');
+    if (panel==='library') renderLibrary(); else if (panel==='history') renderHistory(); else if (panel==='tasks') renderTasks(); else renderSkills();
+  }
+
+  function itemHtml(o){
+    return '<div class="item" data-key="'+esc(o.key)+'"><div class="meta">'+(o.lab?'<span class="lab">'+esc(o.lab)+'</span>':'')+'<span>'+esc(o.meta||'')+'</span></div>'+
+      (o.title?'<h5>'+esc(o.title)+'</h5>':'')+(o.desc?'<div class="desc">'+esc(o.desc)+'</div>':'')+
+      '<pre>'+esc(o.text)+'</pre><div class="acts">'+o.acts+'</div></div>';
+  }
+
+  function renderLibrary(){
+    var h = '<input class="f" id="q" placeholder="Search prompts…" value="'+esc(filter)+'">';
+    var f = filter.toLowerCase();
+    var list = PROMPTS.map(function(p){ return {key:'p:'+p.id, lab:p.lab, meta:p.label + (edits[p.id]?' · edited':''), text:currentText(p)}; })
+      .concat(myPrompts.map(function(p){ return {key:'m:'+p.id, lab:'Mine', meta:p.label, text:p.text, mine:true}; }))
+      .filter(function(o){ return !f || (o.text+' '+o.lab+' '+o.meta).toLowerCase().indexOf(f) > -1; });
+    h += '<details class="hint"><summary style="cursor:pointer;font-weight:600">+ Add your own prompt</summary><div style="display:flex;flex-direction:column;gap:8px;margin-top:8px">'+
+         '<input class="f" id="mpLabel" placeholder="Label, e.g. Fix flaky test"><textarea class="f" id="mpText" placeholder="Prompt text"></textarea>'+
+         '<div><button class="dbtn pri" id="mpAdd">Save prompt</button></div></div></details>';
+    if (!list.length) h += '<div class="empty">No prompts match.</div>';
+    list.forEach(function(o){
+      var acts = '<button class="dbtn pri" data-act="copy">Copy</button><button class="dbtn" data-act="goto">'+(o.mine?'':'Show slide')+'</button><button class="dbtn" data-act="mkskill">Make skill</button>';
+      if (o.mine) acts = '<button class="dbtn pri" data-act="copy">Copy</button><button class="dbtn" data-act="mkskill">Make skill</button><button class="dbtn danger" data-act="del">Delete</button>';
+      if (!o.mine && edits[o.key.slice(2)]) acts += '<button class="dbtn" data-act="reset">Reset edit</button>';
+      h += itemHtml({key:o.key, lab:o.lab, meta:o.meta, text:o.text, acts:acts});
+    });
+    dbody.innerHTML = h;
+    var q = document.getElementById('q'); q.addEventListener('input', function(){ filter=q.value; var pos=q.selectionStart; renderLibrary(); var n=document.getElementById('q'); n.focus(); n.setSelectionRange(pos,pos); });
+    document.getElementById('mpAdd').addEventListener('click', function(){
+      var label=document.getElementById('mpLabel').value.trim()||'My prompt', text=document.getElementById('mpText').value.trim();
+      if (!text){ toast('Write the prompt text first'); return; }
+      myPrompts.unshift({id:'m'+Date.now(), label:label, text:text}); save(K_MINE, myPrompts); toast('Saved to your prompts'); renderLibrary();
+    });
+    bindItems(function(key, act){
+      var kind=key[0], id=key.slice(2);
+      if (kind==='p'){ var p=PROMPTS.filter(function(x){return x.id===id;})[0];
+        if (act==='copy') doCopy(p); if (act==='goto'){ goTo(slideIndexOf(p.el)); closeDrawer(); }
+        if (act==='mkskill') startSkill(p.label, currentText(p));
+        if (act==='reset'){ delete edits[id]; save(K_EDITS, edits); p.el.textContent=p.original; renderLibrary(); toast('Prompt reset'); } }
+      else { var m=myPrompts.filter(function(x){return x.id===id;})[0];
+        if (act==='copy') copyText(m.text).then(function(){ addHistory({lab:'Mine', label:m.label, text:m.text}); toast('Copied · added to History'); });
+        if (act==='mkskill') startSkill(m.label, m.text);
+        if (act==='del'){ myPrompts=myPrompts.filter(function(x){return x.id!==id;}); save(K_MINE,myPrompts); renderLibrary(); } }
+    });
+  }
+
+  function renderHistory(){
+    var h = '<div class="acts" style="display:flex;gap:6px;flex-wrap:wrap"><button class="dbtn" id="expMd">Export .md</button><button class="dbtn" id="expJson">Export .json</button><label class="dbtn" style="cursor:pointer">Import .json<input type="file" id="impJson" accept=".json,application/json" hidden></label><button class="dbtn danger" id="clrHist">Clear all</button></div>'+
+      '<div class="hint">Every prompt you copy lands here, newest first, saved in this browser only. Add a note on what happened, then share your export for the team prompt library.</div>';
+    if (!history.length) h += '<div class="empty">Nothing yet. Click <b>Copy</b> on any prompt.</div>';
+    history.forEach(function(e){
+      h += '<div class="item" data-key="'+esc(e.id)+'"><div class="meta"><span class="lab">'+esc(e.lab||'')+'</span><span>'+esc(e.label||'')+'</span><span style="margin-left:auto">'+stamp(e.ts)+'</span></div>'+
+        '<pre>'+esc(e.text)+'</pre><input class="f note" placeholder="Note: what worked, what didn’t…" value="'+esc(e.note||'')+'">'+
+        '<div class="acts"><button class="dbtn pri" data-act="copy">Copy again</button><button class="dbtn" data-act="mkskill">Make skill</button><button class="dbtn danger" data-act="del">Delete</button></div></div>';
+    });
+    dbody.innerHTML = h;
+    document.getElementById('expMd').addEventListener('click', function(){
+      var md = '# Prompt history · AI Android Lab\n\n' + history.map(function(e){ return '## '+(e.lab||'')+' · '+(e.label||'')+' ('+stamp(e.ts)+')\n\n```\n'+e.text+'\n```\n'+(e.note?'\n> '+e.note+'\n':''); }).join('\n');
+      download('prompt-history.md', md);
+    });
+    document.getElementById('expJson').addEventListener('click', function(){ download('prompt-history.json', JSON.stringify(history,null,2), 'application/json'); });
+    document.getElementById('impJson').addEventListener('change', function(ev){
+      var file=ev.target.files[0]; if(!file) return; var r=new FileReader();
+      r.onload=function(){ try{ var arr=JSON.parse(r.result); if(!Array.isArray(arr)) throw 0;
+        var ids={}; history.forEach(function(x){ids[x.id]=1;});
+        arr.forEach(function(x){ if(x && typeof x.text==='string' && !ids[x.id]){ history.push({id:String(x.id||('h'+Math.random())), ts:Number(x.ts)||Date.now(), lab:String(x.lab||''), label:String(x.label||''), text:x.text, note:String(x.note||'')}); } });
+        history.sort(function(a,b){return b.ts-a.ts;}); save(K_HIST,history); updateBadge(); renderHistory(); toast('History imported'); }catch(e){ toast('That file is not a history export'); } };
+      r.readAsText(file);
+    });
+    document.getElementById('clrHist').addEventListener('click', function(){ if(!history.length) return; if(confirm('Delete all prompt history in this browser?')){ history=[]; save(K_HIST,history); updateBadge(); renderHistory(); } });
+    dbody.querySelectorAll('input.note').forEach(function(inp){ inp.addEventListener('change', function(){ var id=inp.closest('.item').dataset.key; history.forEach(function(e){ if(e.id===id) e.note=inp.value; }); save(K_HIST,history); toast('Note saved'); }); inp.addEventListener('keydown', function(e){ e.stopPropagation(); }); });
+    bindItems(function(id, act){
+      var e = history.filter(function(x){return x.id===id;})[0]; if(!e) return;
+      if (act==='copy') copyText(e.text).then(function(){ addHistory({lab:e.lab, label:e.label, text:e.text}); toast('Copied again'); });
+      if (act==='mkskill') startSkill(e.label, e.text);
+      if (act==='del'){ history=history.filter(function(x){return x.id!==id;}); save(K_HIST,history); updateBadge(); renderHistory(); }
+    });
+  }
+
+  /* ---------- agent build track ---------- */
+  function codeOf(id){ var el=document.getElementById(id); return el ? el.textContent.replace(/^\n/,'') : ''; }
+  function fileOf(id){ var el=document.getElementById(id); return el ? el.getAttribute('data-file') : 'file.txt'; }
+  function agentInstall(){
+    var md=codeOf('code-a1');
+    return '# Run at the ShopLite repo root (macOS, Linux, or Git Bash on Windows)\n'+
+      'mkdir -p .claude/agents .agents/agents\n'+
+      "cat > .claude/agents/android-reviewer.md <<'AGENT_EOF'\n"+md+'AGENT_EOF\n'+
+      'cp .claude/agents/android-reviewer.md .agents/agents/android-reviewer.md\n'+
+      'echo "Installed android-reviewer for Claude Code, Cursor and Antigravity"\n';
+  }
+  var TASKS = [
+    {id:'a0', lv:'A0', title:'Hello-world MCP server + Groq chatbot', time:'25 min · Python · warm-up', tools:'MCP · Groq · Claude Code',
+     goal:'Learn MCP in its simplest form: write a server with three tools, call it from code and from Claude Code, then build a Groq chatbot that uses those tools. The loop in groq_mcp_chatbot.py (ask model → it requests a tool → run it → send result back) is the core of every agent.',
+     steps:['pip install "mcp>=2" groq   and get a free key at console.groq.com/keys, then set GROQ_API_KEY.',
+            'Save hello_mcp_server.py and test_mcp_client.py in one folder. Run: python test_mcp_client.py  (expect add -> 42).',
+            'Connect it to Claude Code: claude mcp add hello-world -- python /full/path/hello_mcp_server.py  → run /mcp and check it is connected.',
+            'In Claude Code ask: “Say hello to the Android team using the hello-world server.”',
+            'Run python groq_chatbot.py. Chat, type reset, and notice the memory is gone.',
+            'Run python groq_mcp_chatbot.py and ask: “Say hello to Sara and Ali, and what is 1234 + 4321?” Watch the [tool] lines.',
+            'Add your own tool to the server (e.g. count_kotlin_files(folder)), restart, and ask for it.',
+            'Kotlin version: put build.gradle.kts in a new folder and the four .kt files in src/main/kotlin/. Run ./gradlew shadowJar, connect with: claude mcp add hello-kotlin -- java -cp /ABS/PATH/build/libs/kotlin-mcp-groq-all.jar HelloServerKt, then ./gradlew run -Pmain=GroqMcpChatbotKt --console=plain -q'],
+     code:[{id:'code-a0-server', label:'Python · hello_mcp_server.py'},{id:'code-a0-client', label:'Python · test_mcp_client.py'},{id:'code-a0-chat', label:'Python · groq_chatbot.py'},{id:'code-a0-mcpchat', label:'Python · groq_mcp_chatbot.py'},
+           {id:'code-a0-kt-gradle', label:'Kotlin · build.gradle.kts'},{id:'code-a0-kt-server', label:'Kotlin · src/main/kotlin/HelloServer.kt'},{id:'code-a0-kt-groq', label:'Kotlin · src/main/kotlin/Groq.kt'},{id:'code-a0-kt-chat', label:'Kotlin · src/main/kotlin/GroqChatbot.kt'},{id:'code-a0-kt-mcpchat', label:'Kotlin · src/main/kotlin/GroqMcpChatbot.kt'}],
+     done:'Your new tool shows up in Claude Code (/mcp) and the Groq chatbot calls it correctly.',
+     note:'Kotlin uses the official MCP Kotlin SDK 0.16.0 (JDK 17+); also needs settings.gradle.kts with rootProject.name = "kotlin-mcp-groq". If the compiler says “arguments” is unresolved in HelloServer.kt, use request.params.arguments. Inspector (needs Node.js): npx @modelcontextprotocol/inspector python hello_mcp_server.py. On mcp 1.x change the server import to: from mcp.server.fastmcp import FastMCP as MCPServer. Change the Groq model with GROQ_MODEL (see console.groq.com/docs/models).'},
+    {id:'a1', lv:'A1', title:'Reviewer subagent in your IDE', time:'20 min · no code', tools:'Claude Code · Cursor · Antigravity',
+     goal:'Create a specialist agent that reviews any branch against AGENTS.md. A subagent is a separate agent with its own instructions and tools that your main agent can hand work to.',
+     steps:['Copy the install command below and run it at the ShopLite repo root.',
+            'Claude Code: run /agents and check android-reviewer is listed.',
+            'Make a small change on a branch (rename a function, hard-code a colour).',
+            'Ask: “Use the android-reviewer agent to review this branch.”',
+            'Cursor and Antigravity read the same file from .claude/agents and .agents/agents. Run the same request there and compare the reports.',
+            'Add one rule the reviewer missed to AGENTS.md, then run it again.'],
+     code:[{label:'Install command (writes both agent folders)', text:agentInstall, file:'install-android-reviewer.sh'},{id:'code-a1'}],
+     done:'The reviewer reports a real issue with file:line, in at least two tools, and edits nothing.',
+     note:'The tools: line is Claude Code syntax. If another tool ignores or rejects it, delete that line in its copy.'},
+    {id:'a2', lv:'A2', title:'Build-doctor agent with safe Gradle tools', time:'30 min · Python', tools:'LangChain create_agent · Foundry Local or cloud model',
+     goal:'Your first coded agent: a model in a loop that can read files and run allow-listed Gradle tasks to find why a build or test fails.',
+     steps:['pip install -U langchain langchain-openai langchain-anthropic',
+            'Set ANTHROPIC_API_KEY, or FOUNDRY_LOCAL_URL + FOUNDRY_LOCAL_MODEL (from foundry service status).',
+            'Save the file in the ShopLite repo root and run: python a2_build_doctor.py',
+            'Break a unit test on purpose and run again. Does it find the cause?',
+            'Print result["messages"] and count the tool calls it made.',
+            'Add a third read-only tool: list_changed_files (git diff --name-only).'],
+     code:[{id:'code-a2'}],
+     done:'It explains the broken test’s cause in 6 tool calls or fewer, and refuses any Gradle task outside the allow-list.'},
+    {id:'a3', lv:'A3', title:'MCP server: Android tools for every IDE', time:'30 min · Python', tools:'MCP · Claude Code · Cursor · Antigravity · Android Studio',
+     goal:'Write the tools once as an MCP server; every agent and IDE can then use them. This one runs allow-listed Gradle tasks and reads Logcat errors.',
+     steps:['pip install -U "mcp>=2"  (on mcp 1.x, use: from mcp.server.fastmcp import FastMCP)',
+            'Save a3_android_mcp.py in the repo root.',
+            'Claude Code: claude mcp add android-tools -- python a3_android_mcp.py',
+            'Cursor: put mcp.json (below) in .cursor/mcp.json. Antigravity: add the same server in its mcp_config.json. Android Studio: Settings → search “MCP” → add the same JSON.',
+            'In each tool ask: “Use the android-tools gradle tool to run unit tests for :feature:cart.”',
+            'Ask it to run the publish task and check it is refused.'],
+     code:[{id:'code-a3'},{id:'code-a3json'}],
+     done:'The same server works in at least two IDEs, and unsafe tasks are refused.'},
+    {id:'a4', lv:'A4', title:'Release-notes workflow with memory and approval', time:'30 min · Python', tools:'LangGraph · checkpointer · interrupt',
+     goal:'A workflow (fixed steps) that pauses for a human. The checkpointer remembers the state across the pause, so feedback goes into the next draft.',
+     steps:['pip install -U langgraph langchain langchain-anthropic',
+            'Save the file in the repo root. Change since_tag to your last release tag.',
+            'Run it. At the pause, give feedback once (“shorter, mention the wishlist”), then type ok.',
+            'Explain to your pair: why does the second draft know the feedback? (thread_id + checkpointer)',
+            'Extend: after approval, save the notes to fastlane/metadata/android/en-US/changelogs/<versionCode>.txt.'],
+     code:[{id:'code-a4'}],
+     done:'Draft → feedback → new draft → ok works, and the notes are only saved after “ok”.'},
+    {id:'a5', lv:'A5', title:'Multi-agent crash team', time:'35 min · Python', tools:'LangGraph · supervisor + specialists',
+     goal:'An agentic system: a supervisor decides which specialist works next (triager, test writer, reviewer), and every specialist reports back to it.',
+     steps:['Save the file. Put a real stack trace from ShopLite or Crashlytics in crash.txt.',
+            'Run it and note the order the supervisor chose.',
+            'Find the guardrail (steps > 6). Why does every multi-agent system need one?',
+            'Upgrade the triager into a create_agent with the read_file tool from A2.',
+            'Discuss: would a fixed workflow (A4 style) do this job cheaper? When is the supervisor worth it?'],
+     code:[{id:'code-a5'}],
+     done:'For two different crashes you get a cause, a failing test and a review, with no infinite loop.'},
+    {id:'a6', lv:'A6', title:'Evaluate: local vs cloud model', time:'20 min · Python', tools:'Foundry Local · cloud model',
+     goal:'Stop guessing which model is good enough: run the same cases on both and compare pass rate and time.',
+     steps:['Write 5 cases in cases.json from real crashes. Start from the sample below.',
+            'Set FOUNDRY_LOCAL_URL and FOUNDRY_LOCAL_MODEL to include the local model.',
+            'Run python a6_eval.py.',
+            'Fill a table: model, cases passed, total time.',
+            'Decide which A2–A5 steps the local model is good enough for.'],
+     code:[{id:'code-a6'},{id:'code-a6cases'}],
+     done:'You have a pass-rate table and a written decision about where the local model is used.'},
+    {id:'a7', lv:'A7', title:'Stretch: host it in the cloud', time:'45 min · cloud account', tools:'Amazon Bedrock AgentCore · Microsoft Foundry',
+     goal:'Run the A5 crash team as a hosted agent with an endpoint, logs and cost tracking. Needs a team AWS or Azure account.',
+     steps:['AgentCore: pip install -U bedrock-agentcore langchain-aws. Point a5 at a Bedrock model (init_chat_model("bedrock_converse:<model id>")).',
+            'Run python a7_agentcore_app.py and test: curl -X POST localhost:8080/invocations -H "Content-Type: application/json" -d \'{"crash":"NPE at CartRepository"}\'',
+            'Deploy with the AgentCore CLI, following the current AgentCore quickstart.',
+            'Or Microsoft Foundry: in VS Code, Foundry Toolkit → create an agent from a template, run it locally, then deploy it to Foundry Agent Service.',
+            'Call the cloud endpoint once and find the trace and cost of that run.'],
+     code:[{id:'code-a7'}],
+     done:'The cloud endpoint answers a crash request, and you can show its trace and cost.'}
+  ];
+  var tdone = load('aiAndroidLab.tasks', {});
+  function taskStats(t){ var n=t.steps.length, d=0; for (var i=0;i<n;i++) if (tdone[t.id+'-'+i]) d++; return {n:n,d:d}; }
+  function updateTaskBadge(){ var n=0,d=0; TASKS.forEach(function(t){ var s=taskStats(t); n+=s.n; d+=s.d; }); var pct=n?Math.round(d/n*100):0; document.getElementById('taskCount').textContent=pct+'%'; return {n:n,d:d,pct:pct}; }
+  updateTaskBadge();
+  var openTasks = load('aiAndroidLab.tasksOpen', {a1:true});
+  function renderTasks(){
+    var tot=updateTaskBadge();
+    var h='<div class="hint"><b>How to use:</b> start at A1 and go as far as you can. Tick each step as you finish it; progress saves in this browser. Every code block has <b>Copy</b> (also saved to History) and <b>Download</b>.<div class="tkprog" style="margin-top:8px"><div style="width:'+tot.pct+'%"></div></div><div style="margin-top:4px;font-size:12px">'+tot.d+' of '+tot.n+' steps done</div></div>';
+    TASKS.forEach(function(t){
+      var st=taskStats(t);
+      h+='<details class="tk" data-t="'+t.id+'"'+(openTasks[t.id]?' open':'')+'><summary><span class="lv">'+t.lv+'</span><span class="tt">'+esc(t.title)+'</span><span class="tm">'+esc(t.time)+'</span><span class="pc'+(st.d===st.n?' full':'')+'">'+st.d+'/'+st.n+'</span></summary><div class="bd">';
+      h+='<div><b>With:</b> '+esc(t.tools)+'</div><div>'+esc(t.goal)+'</div><h6>Steps</h6>';
+      t.steps.forEach(function(s,i){ var k=t.id+'-'+i; h+='<label class="ck'+(tdone[k]?' on':'')+'"><input type="checkbox" data-k="'+k+'"'+(tdone[k]?' checked':'')+'><span>'+esc(s)+'</span></label>'; });
+      t.code.forEach(function(c,ci){
+        var text = c.id ? codeOf(c.id) : c.text(); var name = c.id ? fileOf(c.id) : c.file; var label = c.label || name;
+        h+='<h6>'+(ci===0?'Starter':'Also')+'</h6><div class="cb"><div class="ch"><span>'+esc(label)+'</span><button class="dbtn pri" data-cc="'+t.id+':'+ci+'">Copy</button><button class="dbtn" data-cd="'+t.id+':'+ci+'">Download</button></div><pre>'+esc(text)+'</pre></div>';
+      });
+      h+='<div class="done"><b>Done when:</b> '+esc(t.done)+'</div>'+(t.note?'<div style="font-size:12.5px;color:#6B7280">'+esc(t.note)+'</div>':'')+'</div></details>';
+    });
+    h+='<div style="display:flex;gap:6px"><button class="dbtn" id="tkReset">Reset my progress</button></div>';
+    dbody.innerHTML=h;
+    dbody.querySelectorAll('details.tk').forEach(function(d){ d.addEventListener('toggle', function(){ openTasks[d.dataset.t]=d.open; save('aiAndroidLab.tasksOpen', openTasks); }); });
+    dbody.querySelectorAll('input[data-k]').forEach(function(cb){ cb.addEventListener('change', function(){ if (cb.checked) tdone[cb.dataset.k]=true; else delete tdone[cb.dataset.k]; save('aiAndroidLab.tasks', tdone); renderTasksKeepScroll(); }); });
+    function pick(key){ var p=key.split(':'), t=TASKS.filter(function(x){return x.id===p[0];})[0], c=t.code[+p[1]]; return {t:t, text:c.id?codeOf(c.id):c.text(), name:c.id?fileOf(c.id):c.file, label:c.label||(c.id?fileOf(c.id):c.file)}; }
+    dbody.querySelectorAll('[data-cc]').forEach(function(b){ b.addEventListener('click', function(){ var x=pick(b.dataset.cc); copyText(x.text).then(function(){ addHistory({lab:x.t.lv, label:x.label, text:x.text}); toast('Copied · added to History'); }); }); });
+    dbody.querySelectorAll('[data-cd]').forEach(function(b){ b.addEventListener('click', function(){ var x=pick(b.dataset.cd); download(x.name, x.text, 'text/plain'); }); });
+    document.getElementById('tkReset').addEventListener('click', function(){ if (confirm('Clear all ticked steps in this browser?')){ tdone={}; save('aiAndroidLab.tasks', tdone); renderTasks(); } });
+  }
+  function renderTasksKeepScroll(){ var y=dbody.scrollTop; renderTasks(); dbody.scrollTop=y; }
+  window.__openPanel = function(p){ if (panel!==p || !drawer.classList.contains('open')) openPanel(p); };
+
+  function startSkill(label, text){
+    skillDraft = {name:slug(label), description:'Use when …', body:'# '+label+'\n\n1. \n\n## Prompt this skill is based on\n\n'+text+'\n\n## Never\n- '};
+    openPanel('skills'); if (panel!=='skills') openPanel('skills');
+  }
+
+  function renderSkills(){
+    var d = skillDraft || {name:'', description:'', body:''};
+    var h = '<div class="hint">Skills are <code>SKILL.md</code> files agents load when a task matches the description. Two folders cover all four tools:<br>• <code>.claude/skills/&lt;name&gt;/</code> → Claude Code and Cursor<br>• <code>.agent/skills/&lt;name&gt;/</code> → Antigravity and Android Studio<br><b>Copy install command</b> writes both: paste it in a terminal at the repo root (macOS, Linux or Git Bash on Windows). Review skills in PRs like code.</div>';
+    h += '<details class="hint" '+(skillDraft?'open':'')+'><summary style="cursor:pointer;font-weight:600">+ Add a skill</summary><div style="display:flex;flex-direction:column;gap:8px;margin-top:10px">'+
+      '<label class="fl">Name</label><input class="f" id="skName" placeholder="android-flaky-test-fix" value="'+esc(d.name)+'">'+
+      '<label class="fl">When to use it (description)</label><input class="f" id="skDesc" placeholder="Use when …" value="'+esc(d.description)+'">'+
+      '<label class="fl">Steps</label><textarea class="f" id="skBody" style="min-height:200px">'+esc(d.body)+'</textarea>'+
+      '<div style="display:flex;gap:6px"><button class="dbtn pri" id="skSave">Save skill</button><button class="dbtn" id="skCancel">Clear</button></div></div></details>';
+    var all = mySkills.map(function(s){ return {s:s, mine:true}; }).concat(BUILTIN_SKILLS.map(function(s){ return {s:s, mine:false}; }));
+    all.forEach(function(o){
+      var s=o.s;
+      var acts='<button class="dbtn pri" data-act="install">Copy install command</button><button class="dbtn" data-act="copy">Copy SKILL.md</button><button class="dbtn" data-act="dl">Download</button>'+(o.mine?'<button class="dbtn" data-act="edit">Edit</button><button class="dbtn danger" data-act="del">Delete</button>':'');
+      h += itemHtml({key:(o.mine?'m:':'b:')+s.name, lab:o.mine?'Mine':'Ready-made', meta:'.claude/skills + .agent/skills', title:s.name, desc:s.description, text:skillMd(s), acts:acts});
+    });
+    dbody.innerHTML = h;
+    ['skName','skDesc','skBody'].forEach(function(id){ document.getElementById(id).addEventListener('keydown', function(e){ e.stopPropagation(); }); });
+    document.getElementById('skSave').addEventListener('click', function(){
+      var name=slug(document.getElementById('skName').value), desc=document.getElementById('skDesc').value.trim(), body=document.getElementById('skBody').value.trim();
+      if (!desc || desc==='Use when …' || !body){ toast('Add a description and steps'); return; }
+      mySkills = mySkills.filter(function(s){ return s.name!==name; }); mySkills.unshift({name:name, description:desc, body:body});
+      save(K_SKILLS, mySkills); skillDraft=null; toast('Skill saved'); renderSkills();
+    });
+    document.getElementById('skCancel').addEventListener('click', function(){ skillDraft=null; renderSkills(); });
+    bindItems(function(key, act){
+      var mine=key[0]==='m', name=key.slice(2);
+      var s=(mine?mySkills:BUILTIN_SKILLS).filter(function(x){return x.name===name;})[0]; if(!s) return;
+      if (act==='copy') copyText(skillMd(s)).then(function(){ toast('SKILL.md copied'); });
+      if (act==='dl') download('SKILL.md', skillMd(s));
+      if (act==='install') copyText(installCmd(s)).then(function(){ addHistory({lab:'Skills', label:'Install '+s.name, text:installCmd(s)}); toast('Install command copied · paste at repo root'); });
+      if (act==='edit'){ skillDraft={name:s.name, description:s.description, body:s.body}; renderSkills(); }
+      if (act==='del'){ mySkills=mySkills.filter(function(x){return x.name!==name;}); save(K_SKILLS,mySkills); renderSkills(); }
+    });
+  }
+
+  function bindItems(fn){
+    dbody.querySelectorAll('.item [data-act]').forEach(function(b){ b.addEventListener('click', function(){ fn(b.closest('.item').dataset.key, b.dataset.act); }); });
+  }
+
+  /* ---------- slides ---------- */
+  var slides = Array.prototype.slice.call(document.querySelectorAll('.slide'));
+  var idx = Math.min(Math.max(parseInt((location.hash||'').replace('#',''),10)-1 || load(K_SLIDE,0) || 0, 0), slides.length-1);
+  function slideIndexOf(el){ return slides.indexOf(el.closest('.slide')); }
+  function goTo(i){
+    idx = Math.max(0, Math.min(slides.length-1, i));
+    slides.forEach(function(s,j){ s.classList.toggle('active', j===idx); });
+    document.getElementById('counter').textContent = (idx+1)+' / '+slides.length;
+    document.querySelector('#progress div').style.width = ((idx+1)/slides.length*100)+'%';
+    var n = slides[idx].querySelector('aside.notes'); document.getElementById('notesText').textContent = n ? n.textContent : 'No notes for this slide.';
+    save(K_SLIDE, idx);
+    try{ window.history.replaceState(null,'','#'+(idx+1)); }catch(e){}
+  }
+  document.getElementById('prevBtn').addEventListener('click', function(){ goTo(idx-1); });
+  document.getElementById('nextBtn').addEventListener('click', function(){ goTo(idx+1); });
+  document.getElementById('notesBtn').addEventListener('click', function(){ var nb=document.getElementById('notesbox'); nb.classList.toggle('show'); this.classList.toggle('on', nb.classList.contains('show')); });
+  document.getElementById('fsBtn').addEventListener('click', toggleFs);
+  function toggleFs(){ try{ if(!document.fullscreenElement) document.documentElement.requestFullscreen(); else document.exitFullscreen(); }catch(e){} }
+  document.addEventListener('keydown', function(e){
+    var t=e.target; if (t && (t.isContentEditable || /INPUT|TEXTAREA/.test(t.tagName))) return;
+    if (e.key==='ArrowRight' || e.key==='PageDown' || e.key===' '){ e.preventDefault(); goTo(idx+1); }
+    else if (e.key==='ArrowLeft' || e.key==='PageUp'){ e.preventDefault(); goTo(idx-1); }
+    else if (e.key==='Home') goTo(0); else if (e.key==='End') goTo(slides.length-1);
+    else if (e.key==='n' || e.key==='N') document.getElementById('notesBtn').click();
+    else if (e.key==='f' || e.key==='F') toggleFs();
+    else if (e.key==='Escape') closeDrawer();
+  });
+  /* swipe */
+  var sx=null; document.getElementById('viewport').addEventListener('touchstart', function(e){ sx=e.touches[0].clientX; }, {passive:true});
+  document.getElementById('viewport').addEventListener('touchend', function(e){ if(sx===null) return; var dx=e.changedTouches[0].clientX-sx; if(Math.abs(dx)>60) goTo(idx+(dx<0?1:-1)); sx=null; });
+
+  /* scale stage to fit */
+  function fit(){ var vp=document.getElementById('viewport'); var s=Math.min(vp.clientWidth/1920, vp.clientHeight/1080)*0.98; document.getElementById('stage').style.transform='scale('+s+')'; }
+  window.addEventListener('resize', fit); fit(); goTo(idx);
+})();
+</script>
+</body>
+</html>

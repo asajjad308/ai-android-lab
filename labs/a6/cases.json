@@ -1,0 +1,4 @@
+[
+  {"input": "java.lang.NullPointerException at com.shoplite.cart.CartRepository.total(CartRepository.kt:42)", "must_mention": ["CartRepository", "null"]},
+  {"input": "java.lang.IllegalStateException: Cannot access database on the main thread at com.shoplite.core.data.OrderDao.getAll", "must_mention": ["main thread", "Dispatchers.IO"]}
+]
