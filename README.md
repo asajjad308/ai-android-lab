@@ -11,6 +11,7 @@ Skills, subagents, prompts and lab code from the **AI Android Lab** workshop (`d
 .agents/agents/android-reviewer.md   Same subagent (Cursor, Antigravity)
 CLAUDE.md                        "@AGENTS.md" so Claude Code loads AGENTS.md
 prompts/PROMPTS.md               Every prompt from the workshop, grouped by lab
+labs/l0/{python,kotlin,csharp}   Lab 0: chatbot → agent → agentic AI in three languages
 labs/a0 … a7                     Agent build track code (Python)
 labs/a0-kotlin                   Kotlin version of A0 (MCP server + Groq chatbot)
 docs/AI Android Lab.html         The workshop deck
@@ -31,3 +32,18 @@ docs/AI Android Lab.html         The workshop deck
 
 Copy `.claude/`, `.agent/`, `.agents/` and `CLAUDE.md` to the repo root.
 `AGENTS.md` is not included: it is project-specific. Generate it with **Lab 1 · Prompt A** in `prompts/PROMPTS.md`, review it, and commit it.
+
+## Lab 0: chatbot → agent → agentic AI
+
+The same three programs in Python, Kotlin and C#. They call any OpenAI-compatible
+`/chat/completions` endpoint over plain HTTP (Groq by default), so no SDK is needed.
+
+| | Python 3.10+ | Kotlin (JDK 17+), in `labs/l0/kotlin` | C# (.NET 10+) |
+|---|---|---|---|
+| Chatbot | `python chatbot.py` | `./gradlew run -q --console=plain -Pmain=ChatbotKt` | `dotnet run chatbot.cs` |
+| Agent | `python agent.py` | `./gradlew run -q --console=plain -Pmain=AgentKt` | `dotnet run agent.cs` |
+| Agentic AI | `python agentic_ai.py` | `./gradlew run -q --console=plain -Pmain=AgenticAiKt` | `dotnet run agentic_ai.cs` |
+
+Set `GROQ_API_KEY` (free at console.groq.com/keys). Optional: `GROQ_MODEL`, and `GROQ_BASE_URL` for
+another OpenAI-compatible server such as Foundry Local. The agent and agentic AI versions only read and
+write files in `./workspace`, where they create a buggy `CartCalculator.kt` to fix.

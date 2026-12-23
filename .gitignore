@@ -5,3 +5,7 @@ build/
 __pycache__/
 .env
 local.properties
+workspace/
+.kotlin/
+bin/
+obj/

@@ -91,6 +91,13 @@ td b{color:var(--ink)}
 .loop .arr{align-self:center;font-family:var(--head);font-size:40px;color:var(--green)}
 .vs td:first-child{width:300px}
 .prompt.codey pre{font-size:19px;line-height:1.45;max-height:700px;overflow:auto}
+.langtabs{display:flex;gap:10px;align-items:center}
+.ltab{height:46px;padding:0 22px;border-radius:10px;border:2px solid var(--line);background:#fff;color:var(--ink);font-family:var(--text);font-size:20px;font-weight:600;cursor:pointer}
+.dark .ltab{background:var(--navy2);border-color:#2A4361;color:#C9D6E3}
+.ltab.on,.dark .ltab.on{background:var(--green);border-color:var(--green);color:var(--navy)}
+.runcmd{margin-left:auto;font-family:var(--mono);font-size:19px;color:var(--green-d)} .dark .runcmd{color:var(--green)}
+.l0code .prompt.codey pre{max-height:560px}
+.lhide{display:none!important}
 .prompt.codey pre::-webkit-scrollbar{width:10px}.prompt.codey pre::-webkit-scrollbar-thumb{background:#33507A;border-radius:5px}
 /* ---------- bottom nav ---------- */
 #nav{position:fixed;left:0;right:0;bottom:0;height:56px;display:flex;align-items:center;gap:10px;padding:0 14px;background:#0B1422;border-top:1px solid #1E2E45;z-index:20}
@@ -190,8 +197,8 @@ label.fl{font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppe
 <section class="slide" data-title="Three parts">
   <div class="head"><p class="eyebrow">The day</p><h2>Three parts: understand, practise, build your own</h2></div>
   <div class="grid3" style="flex:1">
-    <div class="card"><p class="tag">Part 1 · 75 min</p><h3>AI fundamentals</h3>
-      <p>What agents and agentic AI are. Workflows vs agents. Bedrock, Microsoft Foundry, Foundry Local, LangChain, LangGraph. Vibe coding vs agentic engineering.</p></div>
+    <div class="card"><p class="tag">Part 1 · 2 h</p><h3>AI fundamentals</h3>
+      <p>What agents and agentic AI are, and Lab 0: build a chatbot, an agent and agentic AI in Python, Kotlin or C#. Workflows vs agents. Bedrock, Microsoft Foundry, Foundry Local, LangChain, LangGraph. Vibe coding vs agentic engineering.</p></div>
     <div class="card"><p class="tag">Part 2 · about 4 h</p><h3>AI in Android development</h3>
       <p>Eight hands-on labs on the ShopLite sample app with Cursor, Claude Code, Antigravity, Stitch, Nano Banana, Flow and AI Studio, plus a capstone.</p></div>
     <div class="card"><p class="tag">Part 3 · 2 h</p><h3>Build your own</h3>
@@ -209,6 +216,7 @@ label.fl{font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppe
       <p><b>Android Studio</b> with an emulator (API 34+). <b>Android CLI:</b> run <b>android init</b>.</p>
       <p><b>Cursor</b>, <b>Claude Code</b> and <b>Antigravity</b> signed in with company accounts.</p>
       <p><b>Stitch</b>, <b>Flow</b> and <b>Google AI Studio</b> open in the browser.</p>
+      <p><b>For Lab 0:</b> a free Groq key, plus Python 3.10+, JDK 17+ or .NET 10+ (one is enough).</p>
       <p><b>For Part 3:</b> Python 3.11+, <b>Foundry Local</b> installed, and one cloud model key (team account).</p></div>
     <div class="card"><p class="tag">Repo</p>
       <p>Clone <b>ShopLite</b> and check out your pair’s branch: <b>lab/pair-[n]</b>.</p>
@@ -224,8 +232,8 @@ label.fl{font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppe
 <section class="slide part" data-title="Part 1 · Fundamentals">
   <p class="pnum">1</p>
   <h1>AI fundamentals</h1>
-  <div class="plist"><span>What an agent is</span><span>Workflows vs agents</span><span>Building blocks</span><span>Bedrock · Foundry · Foundry Local</span><span>LangChain · LangGraph</span><span>Vibe coding vs agentic engineering</span></div>
-  <aside class="notes">75 minutes. Keep it concrete: every concept gets an Android example, and Part 3 uses all of it.</aside>
+  <div class="plist"><span>What an agent is</span><span>Lab 0 · Chatbot → agent → agentic AI</span><span>Workflows vs agents</span><span>Building blocks</span><span>Bedrock · Foundry · Foundry Local</span><span>LangChain · LangGraph</span><span>Vibe coding vs agentic engineering</span></div>
+  <aside class="notes">About 2 hours: 75 minutes of concepts plus the 45-minute Lab 0. Keep it concrete: every concept gets an Android example, and Part 3 uses all of it.</aside>
 </section>
 
 <section class="slide dark" data-title="What is an agent">
@@ -243,6 +251,1271 @@ label.fl{font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppe
     <div class="card"><p class="tag">Agentic AI</p><p>Systems built from agents and workflows that work toward goals with some autonomy, with humans at the checkpoints that matter.</p></div>
   </div>
   <aside class="notes">Ask the room: when Claude Code ran Gradle and fixed its own compile error, which step of the loop was that? (Act, then Observe, then Plan again.) That loop is the whole idea; everything else is tools, context and guardrails around it.</aside>
+</section>
+
+
+<!-- ================= LAB 0 · CHATBOT → AGENT → AGENTIC AI ================= -->
+<section class="slide dark" data-title="Lab 0 · Three builds" style="gap:28px">
+  <div class="head"><p class="eyebrow">Part 1 · Lab 0 · 45 min · Python, Kotlin or C#</p><h2>Build a chatbot, an agent and agentic AI</h2></div>
+  <div class="grid3">
+    <div class="card"><p class="tag">0a · Chatbot</p><p><b>One model call per message.</b> Keeps the chat history, has no tools.</p><p>You see: answers only. Nothing changes on disk.</p></div>
+    <div class="card"><p class="tag">0b · Agent</p><p><b>Same model + 3 file tools + a loop</b> (max 10 steps).</p><p>You see: <b>[step]</b> lines as it reads, fixes and writes.</p></div>
+    <div class="card"><p class="tag">0c · Agentic AI</p><p><b>Planner → worker → reviewer</b>, joined by a workflow.</p><p>You see: you approve the plan and every file write.</p></div>
+  </div>
+  <table class="tight" style="background:var(--navy2)">
+    <tr><th style="width:170px">Language</th><th style="width:620px">Needs</th><th>Run (chatbot shown)</th></tr>
+    <tr><td><b style="color:#3DDC84">Python</b></td><td style="color:#C9D6E3">Python 3.10+, nothing to install</td><td style="color:#C9D6E3;font-family:var(--mono);font-size:22px">python chatbot.py</td></tr>
+    <tr><td><b style="color:#3DDC84">Kotlin</b></td><td style="color:#C9D6E3">JDK 17+ · Gradle project in Tasks → L0 (or repo labs/l0/kotlin)</td><td style="color:#C9D6E3;font-family:var(--mono);font-size:22px">./gradlew run -q --console=plain -Pmain=ChatbotKt</td></tr>
+    <tr><td><b style="color:#3DDC84">C#</b></td><td style="color:#C9D6E3">.NET 10+ (on .NET 8: paste into Program.cs)</td><td style="color:#C9D6E3;font-family:var(--mono);font-size:22px">dotnet run chatbot.cs</td></tr>
+  </table>
+  <div class="donebar" style="justify-content:space-between"><p>Free key at <b>console.groq.com/keys</b> → set <b>GROQ_API_KEY</b>. All three use the same goal and the same buggy <b>CartCalculator.kt</b>.</p><button class="pbtn ok" onclick="window.__openPanel && window.__openPanel('tasks')" style="flex:none">Open Tasks</button></div>
+  <aside class="notes">Pairs pick one language; mixed pairs are fine since the three versions are line-for-line equivalent. No SDKs: every version calls the OpenAI-compatible /chat/completions endpoint over plain HTTP, so people see exactly what goes to the model and what comes back. Any OpenAI-compatible server works: set GROQ_BASE_URL and GROQ_MODEL (Foundry Local, for example). All nine programs were run end-to-end against a mock server; do one real run with your Groq key before the session.</aside>
+</section>
+<section class="slide" data-title="Lab 0a · Chatbot">
+  <div class="head"><p class="eyebrow">Part 1 · Lab 0a · 10 min</p><h2>A chatbot: one question in, one answer out</h2></div>
+  <div class="labgrid" style="grid-template-columns:600px 1fr">
+    <div style="display:flex;flex-direction:column;gap:24px"><div class="slist">
+      <div class="srow"><p class="k">1</p><p class="t">Pick your language, <b>Copy</b> the file and save it. Set <b>GROQ_API_KEY</b>.</p></div>
+      <div class="srow"><p class="k">2</p><p class="t">Run it (command above the code). Ask: “Write a Kotlin function that applies a 10% discount.”</p></div>
+      <div class="srow"><p class="k">3</p><p class="t">Then ask: “Now run it and tell me the result.” It can’t: it has <b>no tools</b>.</p></div>
+      <div class="srow"><p class="k">4</p><p class="t">Type <b>reset</b>, then ask “What did I just ask you?” Memory is only the <b>history</b> list.</p></div>
+    </div>
+      <div class="donebar"><p class="dk">Done when</p><p>You can explain why a chatbot can’t fix a file by itself.</p></div>
+    </div>
+    <div class="rcol l0code">
+      <div class="langtabs"><button class="ltab" data-set-lang="py">Python</button><button class="ltab" data-set-lang="kt">Kotlin</button><button class="ltab" data-set-lang="cs">C#</button><span class="runcmd" data-lang="py">python chatbot.py</span><span class="runcmd" data-lang="kt">./gradlew run -q --console=plain -Pmain=ChatbotKt</span><span class="runcmd" data-lang="cs">dotnet run chatbot.cs</span></div>
+      <div class="prompt codey" data-lang="py" data-id="l0-chat-py" data-lab="Lab 0" data-label="Python · chatbot.py">
+"""
+Lab 0a · CHATBOT (Python)
+A chatbot answers once per message. It remembers the conversation, but it cannot act:
+you copy its code out and run it yourself.
+
+Needs:  Python 3.10+ (standard library only, no pip install)
+Key:    https://console.groq.com/keys, then
+          macOS/Linux:  export GROQ_API_KEY="gsk_..."
+          Windows PS:   $env:GROQ_API_KEY="gsk_..."
+Run:    python chatbot.py          (type 'reset' to clear memory, 'exit' to quit)
+Other:  any OpenAI-compatible server works, e.g. Foundry Local:
+          GROQ_BASE_URL=http://localhost:PORT/v1  GROQ_MODEL=&lt;model id&gt;
+"""
+import json
+import os
+import sys
+import urllib.error
+import urllib.request
+
+BASE_URL = os.environ.get("GROQ_BASE_URL", "https://api.groq.com/openai/v1")
+MODEL = os.environ.get("GROQ_MODEL", "llama-3.3-70b-versatile")
+API_KEY = os.environ.get("GROQ_API_KEY", "")
+SYSTEM = "You are a helpful, concise assistant for an Android development team."
+
+
+def chat(messages):
+    """Send the whole conversation to the model and return its reply text."""
+    body = json.dumps({"model": MODEL, "messages": messages, "temperature": 0.3}).encode()
+    req = urllib.request.Request(BASE_URL + "/chat/completions", data=body, headers={
+        "Authorization": "Bearer " + API_KEY,
+        "Content-Type": "application/json",
+        "User-Agent": "ai-android-lab/1.0",
+    })
+    try:
+        with urllib.request.urlopen(req, timeout=120) as resp:
+            return json.load(resp)["choices"][0]["message"]["content"]
+    except urllib.error.HTTPError as e:
+        sys.exit(f"API error {e.code}: {e.read().decode()}")
+
+
+def main():
+    if not API_KEY:
+        sys.exit("Set GROQ_API_KEY first (https://console.groq.com/keys).")
+    history = [{"role": "system", "content": SYSTEM}]  # the chatbot's only "state"
+    print(f"Chatbot ({MODEL}). Type 'reset' to clear memory, 'exit' to quit.\n")
+
+    while True:
+        user = input("You: ").strip()
+        if user.lower() in {"exit", "quit"}:
+            break
+        if user.lower() == "reset":
+            history = history[:1]
+            print("(memory cleared)\n")
+            continue
+        if not user:
+            continue
+        history.append({"role": "user", "content": user})
+        reply = chat(history)  # one question in, one answer out. No tools, no loop.
+        history.append({"role": "assistant", "content": reply})
+        print(f"Bot: {reply}\n")
+
+
+if __name__ == "__main__":
+    main()</div>
+      <div class="prompt codey" data-lang="kt" data-id="l0-chat-kt" data-lab="Lab 0" data-label="Kotlin · Chatbot.kt">
+// Lab 0a · CHATBOT (Kotlin)
+// A chatbot answers once per message. It remembers the conversation, but it cannot act.
+//
+// Needs: JDK 17+, dependency org.jetbrains.kotlinx:kotlinx-serialization-json (see build.gradle.kts)
+// Key:   https://console.groq.com/keys  -&gt;  set GROQ_API_KEY
+// Run:   ./gradlew run -q --console=plain -Pmain=ChatbotKt
+import java.net.URI
+import java.net.http.HttpClient
+import java.net.http.HttpRequest
+import java.net.http.HttpResponse
+import java.time.Duration
+import kotlin.system.exitProcess
+import kotlinx.serialization.json.*
+
+private val BASE_URL = System.getenv("GROQ_BASE_URL") ?: "https://api.groq.com/openai/v1"
+private val MODEL = System.getenv("GROQ_MODEL") ?: "llama-3.3-70b-versatile"
+private val API_KEY = System.getenv("GROQ_API_KEY") ?: ""
+private const val SYSTEM = "You are a helpful, concise assistant for an Android development team."
+private val http = HttpClient.newHttpClient()
+
+/** Send the whole conversation to the model and return its reply text. */
+private fun chat(messages: List&lt;JsonObject&gt;): String {
+    val body = buildJsonObject {
+        put("model", MODEL)
+        put("messages", JsonArray(messages))
+        put("temperature", 0.3)
+    }
+    val request = HttpRequest.newBuilder(URI.create("$BASE_URL/chat/completions"))
+        .header("Authorization", "Bearer $API_KEY")
+        .header("Content-Type", "application/json")
+        .header("User-Agent", "ai-android-lab/1.0")
+        .timeout(Duration.ofSeconds(120))
+        .POST(HttpRequest.BodyPublishers.ofString(body.toString()))
+        .build()
+    val response = http.send(request, HttpResponse.BodyHandlers.ofString())
+    if (response.statusCode() != 200) {
+        System.err.println("API error ${response.statusCode()}: ${response.body()}"); exitProcess(1)
+    }
+    val message = Json.parseToJsonElement(response.body()).jsonObject["choices"]!!.jsonArray[0]
+        .jsonObject["message"]!!.jsonObject
+    return message["content"]?.jsonPrimitive?.contentOrNull ?: ""
+}
+
+private fun msg(role: String, content: String) = buildJsonObject { put("role", role); put("content", content) }
+
+fun main() {
+    if (API_KEY.isBlank()) { System.err.println("Set GROQ_API_KEY first (https://console.groq.com/keys)."); exitProcess(1) }
+    val history = mutableListOf(msg("system", SYSTEM))   // the chatbot's only "state"
+    println("Chatbot ($MODEL). Type 'reset' to clear memory, 'exit' to quit.\n")
+
+    while (true) {
+        print("You: ")
+        val user = readlnOrNull()?.trim() ?: break
+        when {
+            user.lowercase() in setOf("exit", "quit") -&gt; break
+            user.lowercase() == "reset" -&gt; { history.subList(1, history.size).clear(); println("(memory cleared)\n") }
+            user.isEmpty() -&gt; continue
+            else -&gt; {
+                history += msg("user", user)
+                val reply = chat(history)   // one question in, one answer out. No tools, no loop.
+                history += msg("assistant", reply)
+                println("Bot: $reply\n")
+            }
+        }
+    }
+}</div>
+      <div class="prompt codey" data-lang="cs" data-id="l0-chat-cs" data-lab="Lab 0" data-label="C# · chatbot.cs">
+// Lab 0a · CHATBOT (C#)
+// A chatbot answers once per message. It remembers the conversation, but it cannot act.
+//
+// Needs: .NET 10+ (no NuGet packages). Key: https://console.groq.com/keys -&gt; set GROQ_API_KEY
+// Run:   dotnet run chatbot.cs
+//        (.NET 8/9: dotnet new console -n Chatbot, paste this file into Program.cs, dotnet run)
+using System.Text;
+using System.Text.Json.Nodes;
+
+var baseUrl = Environment.GetEnvironmentVariable("GROQ_BASE_URL") ?? "https://api.groq.com/openai/v1";
+var model = Environment.GetEnvironmentVariable("GROQ_MODEL") ?? "llama-3.3-70b-versatile";
+var apiKey = Environment.GetEnvironmentVariable("GROQ_API_KEY") ?? "";
+if (apiKey == "") { Console.Error.WriteLine("Set GROQ_API_KEY first (https://console.groq.com/keys)."); return 1; }
+
+var http = new HttpClient { Timeout = TimeSpan.FromSeconds(120) };
+http.DefaultRequestHeaders.Add("Authorization", $"Bearer {apiKey}");
+http.DefaultRequestHeaders.Add("User-Agent", "ai-android-lab/1.0");
+
+// Send the whole conversation to the model and return its reply text.
+string Chat(JsonArray messages)
+{
+    var body = new JsonObject { ["model"] = model, ["messages"] = messages.DeepClone(), ["temperature"] = 0.3 };
+    var response = http.PostAsync($"{baseUrl}/chat/completions",
+        new StringContent(body.ToJsonString(), Encoding.UTF8, "application/json")).Result;
+    var text = response.Content.ReadAsStringAsync().Result;
+    if (!response.IsSuccessStatusCode) throw new Exception($"API error {(int)response.StatusCode}: {text}");
+    return JsonNode.Parse(text)!["choices"]![0]!["message"]!["content"]?.GetValue&lt;string&gt;() ?? "";
+}
+
+JsonObject Msg(string role, string content) =&gt; new() { ["role"] = role, ["content"] = content };
+
+var history = new JsonArray { Msg("system", "You are a helpful, concise assistant for an Android development team.") };
+Console.WriteLine($"Chatbot ({model}). Type 'reset' to clear memory, 'exit' to quit.\n");
+
+while (true)
+{
+    Console.Write("You: ");
+    var user = Console.ReadLine()?.Trim();
+    if (user is null || user.ToLower() is "exit" or "quit") break;
+    if (user.ToLower() == "reset")
+    {
+        while (history.Count &gt; 1) history.RemoveAt(1);
+        Console.WriteLine("(memory cleared)\n");
+        continue;
+    }
+    if (user == "") continue;
+
+    history.Add(Msg("user", user));
+    var reply = Chat(history);   // one question in, one answer out. No tools, no loop.
+    history.Add(Msg("assistant", reply));
+    Console.WriteLine($"Bot: {reply}\n");
+}
+return 0;</div>
+    </div>
+  </div>
+  <aside class="notes">Point at chat(): the whole conversation is sent on every call. That history list is all the “memory” a chatbot has; reset just empties it.</aside>
+</section>
+<section class="slide dark" data-title="Lab 0b · Agent">
+  <div class="head"><p class="eyebrow">Part 1 · Lab 0b · 15 min</p><h2>An agent: the same model, in a loop, with tools</h2></div>
+  <div class="labgrid" style="grid-template-columns:600px 1fr">
+    <div style="display:flex;flex-direction:column;gap:24px"><div class="slist">
+      <div class="srow"><p class="k">1</p><p class="t">Copy and run the agent file. It creates <b>workspace/CartCalculator.kt</b> with a bug.</p></div>
+      <div class="srow"><p class="k">2</p><p class="t">Watch the <b>[step]</b> lines. Match them to the loop: <b>plan → act → observe → done?</b></p></div>
+      <div class="srow"><p class="k">3</p><p class="t">Open <b>FIX.md</b> and the fixed file. Check by hand: 10×2 + 5×1 = 25, minus 10% = <b>22.5</b>.</p></div>
+      <div class="srow"><p class="k">4</p><p class="t">Delete <b>workspace</b>, set <b>MAX_STEPS = 2</b> and run again. What stops it? That’s a <b>guardrail</b>.</p></div>
+    </div>
+      <div class="donebar"><p class="dk">Done when</p><p>The agent fixed the bug with no help, and you can point to the 5 loop steps in run_agent / runAgent / RunAgent.</p></div>
+    </div>
+    <div class="rcol l0code">
+      <div class="langtabs"><button class="ltab" data-set-lang="py">Python</button><button class="ltab" data-set-lang="kt">Kotlin</button><button class="ltab" data-set-lang="cs">C#</button><span class="runcmd" data-lang="py">python agent.py</span><span class="runcmd" data-lang="kt">./gradlew run -q --console=plain -Pmain=AgentKt</span><span class="runcmd" data-lang="cs">dotnet run agent.cs</span></div>
+      <div class="prompt codey" data-lang="py" data-id="l0-agent-py" data-lab="Lab 0" data-label="Python · agent.py">
+"""
+Lab 0b · AGENT (Python)
+An agent is a model working in a loop, with tools:
+  1 GOAL -&gt; 2 PLAN (model picks a step) -&gt; 3 ACT (run a tool) -&gt; 4 OBSERVE (result back) -&gt; 5 DONE?
+
+Needs:  Python 3.10+ (standard library only), GROQ_API_KEY (see chatbot.py)
+Run:    python agent.py                      (uses the default goal below)
+        python agent.py "your own goal"
+Tools only touch files inside ./workspace. A buggy CartCalculator.kt is created there on first run.
+"""
+import json
+import os
+import sys
+import urllib.error
+import urllib.request
+from pathlib import Path
+
+BASE_URL = os.environ.get("GROQ_BASE_URL", "https://api.groq.com/openai/v1")
+MODEL = os.environ.get("GROQ_MODEL", "llama-3.3-70b-versatile")
+API_KEY = os.environ.get("GROQ_API_KEY", "")
+MAX_STEPS = 10  # guardrail: an agent must always have a way to stop
+WORKSPACE = Path("workspace").resolve()
+
+DEFAULT_GOAL = ("CartCalculator.kt has a bug: total(listOf(10.0 to 2, 5.0 to 1), 10) should return 22.5. "
+                "Find the root cause, fix it, then write FIX.md explaining the cause in two sentences.")
+
+SEED = """// Cart total: sum of price * quantity, then apply a percent discount.
+fun total(items: List&lt;Pair&lt;Double, Int&gt;&gt;, discountPercent: Int): Double {
+    var sum = 0.0
+    for ((price, qty) in items) sum += price + qty
+    return sum - sum * discountPercent / 100.0
+}
+"""
+
+SYSTEM = ("You are a coding agent for an Android team. Use the tools to inspect and change files "
+          "in the workspace. Read a file before you change it. When the goal is met, stop calling "
+          "tools and reply with a short report of what you changed.")
+
+
+# ---------- tools: what the agent can DO ----------
+def safe_path(path):
+    p = (WORKSPACE / path).resolve()
+    if not p.is_relative_to(WORKSPACE):
+        raise ValueError("path is outside the workspace")
+    return p
+
+
+def list_files():
+    return "\n".join(str(p.relative_to(WORKSPACE)) for p in WORKSPACE.rglob("*") if p.is_file()) or "(empty)"
+
+
+def read_file(path):
+    return safe_path(path).read_text(encoding="utf-8")
+
+
+def write_file(path, content):
+    p = safe_path(path)
+    p.parent.mkdir(parents=True, exist_ok=True)
+    p.write_text(content, encoding="utf-8")
+    return f"wrote {len(content)} characters to {path}"
+
+
+TOOLS = {"list_files": list_files, "read_file": read_file, "write_file": write_file}
+
+
+def tool(name, description, **params):
+    """Describe a tool in the JSON-schema format the model reads."""
+    return {"type": "function", "function": {"name": name, "description": description, "parameters": {
+        "type": "object", "properties": {k: {"type": "string", "description": v} for k, v in params.items()},
+        "required": list(params)}}}
+
+
+TOOL_SPECS = [
+    tool("list_files", "List all files in the workspace."),
+    tool("read_file", "Read a text file from the workspace.", path="Relative path, e.g. CartCalculator.kt"),
+    tool("write_file", "Create or overwrite a text file in the workspace.",
+         path="Relative path", content="The complete new file content"),
+]
+
+
+def run_tool(name, args):
+    try:
+        return str(TOOLS[name](**args))
+    except Exception as e:  # errors go back to the model, so it can correct itself
+        return f"ERROR: {e}"
+
+
+# ---------- the model ----------
+def chat(messages, tools):
+    body = json.dumps({"model": MODEL, "messages": messages, "tools": tools, "temperature": 0.2}).encode()
+    req = urllib.request.Request(BASE_URL + "/chat/completions", data=body, headers={
+        "Authorization": "Bearer " + API_KEY, "Content-Type": "application/json", "User-Agent": "ai-android-lab/1.0"})
+    try:
+        with urllib.request.urlopen(req, timeout=120) as resp:
+            return json.load(resp)["choices"][0]["message"]
+    except urllib.error.HTTPError as e:
+        sys.exit(f"API error {e.code}: {e.read().decode()}")
+
+
+# ---------- the agent loop ----------
+def run_agent(goal):
+    messages = [{"role": "system", "content": SYSTEM}, {"role": "user", "content": goal}]  # 1 GOAL
+    for step in range(1, MAX_STEPS + 1):
+        msg = chat(messages, TOOL_SPECS)                                   # 2 PLAN: model picks the next step
+        calls = msg.get("tool_calls") or []
+        messages.append({"role": "assistant", "content": msg.get("content") or "", **({"tool_calls": calls} if calls else {})})
+        if not calls:                                                      # 5 DONE: no more tool calls
+            return msg.get("content") or "(no report)"
+        for call in calls:
+            name = call["function"]["name"]
+            args = json.loads(call["function"]["arguments"] or "{}")
+            result = run_tool(name, args)                                  # 3 ACT
+            shown = ", ".join(f"{k}={str(v)[:30]!r}" for k, v in args.items())
+            print(f"  [step {step}] {name}({shown}) -&gt; {result.splitlines()[0][:70] if result else ''}")
+            messages.append({"role": "tool", "tool_call_id": call["id"], "content": result})  # 4 OBSERVE
+    return f"Stopped after {MAX_STEPS} steps without finishing."
+
+
+def main():
+    if not API_KEY:
+        sys.exit("Set GROQ_API_KEY first (https://console.groq.com/keys).")
+    WORKSPACE.mkdir(exist_ok=True)
+    if not (WORKSPACE / "CartCalculator.kt").exists():
+        (WORKSPACE / "CartCalculator.kt").write_text(SEED, encoding="utf-8")
+    goal = " ".join(sys.argv[1:]) or DEFAULT_GOAL
+    print(f"Agent ({MODEL})\nGoal: {goal}\n")
+    print(f"\nReport: {run_agent(goal)}")
+
+
+if __name__ == "__main__":
+    main()</div>
+      <div class="prompt codey" data-lang="kt" data-id="l0-agent-kt" data-lab="Lab 0" data-label="Kotlin · Agent.kt">
+// Lab 0b · AGENT (Kotlin)
+// An agent is a model working in a loop, with tools:
+//   1 GOAL -&gt; 2 PLAN (model picks a step) -&gt; 3 ACT (run a tool) -&gt; 4 OBSERVE (result back) -&gt; 5 DONE?
+//
+// Needs: JDK 17+, kotlinx-serialization-json (see build.gradle.kts), GROQ_API_KEY
+// Run:   ./gradlew run -q --console=plain -Pmain=AgentKt
+//        ./gradlew run -q --console=plain -Pmain=AgentKt --args="your own goal"
+// Tools only touch files inside ./workspace. A buggy CartCalculator.kt is created there on first run.
+import java.io.File
+import java.net.URI
+import java.net.http.HttpClient
+import java.net.http.HttpRequest
+import java.net.http.HttpResponse
+import java.time.Duration
+import kotlin.system.exitProcess
+import kotlinx.serialization.json.*
+
+private val BASE_URL = System.getenv("GROQ_BASE_URL") ?: "https://api.groq.com/openai/v1"
+private val MODEL = System.getenv("GROQ_MODEL") ?: "llama-3.3-70b-versatile"
+private val API_KEY = System.getenv("GROQ_API_KEY") ?: ""
+private const val MAX_STEPS = 10   // guardrail: an agent must always have a way to stop
+private val WORKSPACE = File("workspace").canonicalFile
+private val http = HttpClient.newHttpClient()
+
+private const val DEFAULT_GOAL = "CartCalculator.kt has a bug: total(listOf(10.0 to 2, 5.0 to 1), 10) should return 22.5. " +
+    "Find the root cause, fix it, then write FIX.md explaining the cause in two sentences."
+
+private val SEED = """
+    |// Cart total: sum of price * quantity, then apply a percent discount.
+    |fun total(items: List&lt;Pair&lt;Double, Int&gt;&gt;, discountPercent: Int): Double {
+    |    var sum = 0.0
+    |    for ((price, qty) in items) sum += price + qty
+    |    return sum - sum * discountPercent / 100.0
+    |}
+    |""".trimMargin()
+
+private const val SYSTEM = "You are a coding agent for an Android team. Use the tools to inspect and change files " +
+    "in the workspace. Read a file before you change it. When the goal is met, stop calling " +
+    "tools and reply with a short report of what you changed."
+
+// ---------- tools: what the agent can DO ----------
+private fun safePath(path: String): File {
+    val f = File(WORKSPACE, path).canonicalFile
+    require(f.path.startsWith(WORKSPACE.path + File.separator)) { "path is outside the workspace" }
+    return f
+}
+
+private fun listFiles() = WORKSPACE.walkTopDown().filter { it.isFile }
+    .joinToString("\n") { it.relativeTo(WORKSPACE).path }.ifEmpty { "(empty)" }
+
+private fun readFile(path: String) = safePath(path).readText()
+
+private fun writeFile(path: String, content: String): String {
+    val f = safePath(path)
+    f.parentFile.mkdirs()
+    f.writeText(content)
+    return "wrote ${content.length} characters to $path"
+}
+
+private fun runTool(name: String, args: JsonObject): String = try {
+    fun arg(key: String) = args[key]?.jsonPrimitive?.content ?: error("missing argument '$key'")
+    when (name) {
+        "list_files" -&gt; listFiles()
+        "read_file" -&gt; readFile(arg("path"))
+        "write_file" -&gt; writeFile(arg("path"), arg("content"))
+        else -&gt; "ERROR: unknown tool $name"
+    }
+} catch (e: Exception) {
+    "ERROR: ${e.message}"   // errors go back to the model, so it can correct itself
+}
+
+/** Describe a tool in the JSON-schema format the model reads. */
+private fun tool(name: String, description: String, vararg params: Pair&lt;String, String&gt;) = buildJsonObject {
+    put("type", "function")
+    putJsonObject("function") {
+        put("name", name)
+        put("description", description)
+        putJsonObject("parameters") {
+            put("type", "object")
+            putJsonObject("properties") {
+                params.forEach { (k, v) -&gt; putJsonObject(k) { put("type", "string"); put("description", v) } }
+            }
+            putJsonArray("required") { params.forEach { add(it.first) } }
+        }
+    }
+}
+
+private val TOOL_SPECS = JsonArray(listOf(
+    tool("list_files", "List all files in the workspace."),
+    tool("read_file", "Read a text file from the workspace.", "path" to "Relative path, e.g. CartCalculator.kt"),
+    tool("write_file", "Create or overwrite a text file in the workspace.",
+        "path" to "Relative path", "content" to "The complete new file content"),
+))
+
+// ---------- the model ----------
+private fun chat(messages: List&lt;JsonObject&gt;, tools: JsonArray): JsonObject {
+    val body = buildJsonObject {
+        put("model", MODEL); put("messages", JsonArray(messages)); put("tools", tools); put("temperature", 0.2)
+    }
+    val request = HttpRequest.newBuilder(URI.create("$BASE_URL/chat/completions"))
+        .header("Authorization", "Bearer $API_KEY")
+        .header("Content-Type", "application/json")
+        .header("User-Agent", "ai-android-lab/1.0")
+        .timeout(Duration.ofSeconds(120))
+        .POST(HttpRequest.BodyPublishers.ofString(body.toString()))
+        .build()
+    val response = http.send(request, HttpResponse.BodyHandlers.ofString())
+    if (response.statusCode() != 200) {
+        System.err.println("API error ${response.statusCode()}: ${response.body()}"); exitProcess(1)
+    }
+    return Json.parseToJsonElement(response.body()).jsonObject["choices"]!!.jsonArray[0]
+        .jsonObject["message"]!!.jsonObject
+}
+
+private fun msg(role: String, content: String) = buildJsonObject { put("role", role); put("content", content) }
+
+// ---------- the agent loop ----------
+private fun runAgent(goal: String): String {
+    val messages = mutableListOf(msg("system", SYSTEM), msg("user", goal))           // 1 GOAL
+    for (step in 1..MAX_STEPS) {
+        val reply = chat(messages, TOOL_SPECS)                                         // 2 PLAN
+        val content = reply["content"]?.jsonPrimitive?.contentOrNull ?: ""
+        val calls = (reply["tool_calls"] as? JsonArray).orEmpty()
+        messages += buildJsonObject {
+            put("role", "assistant"); put("content", content)
+            if (calls.isNotEmpty()) put("tool_calls", JsonArray(calls))
+        }
+        if (calls.isEmpty()) return content.ifEmpty { "(no report)" }                 // 5 DONE
+        for (call in calls) {
+            val fn = call.jsonObject["function"]!!.jsonObject
+            val name = fn["name"]!!.jsonPrimitive.content
+            val argText = fn["arguments"]?.jsonPrimitive?.contentOrNull ?: "{}"
+            val args = Json.parseToJsonElement(argText.ifBlank { "{}" }).jsonObject
+            val result = runTool(name, args)                                           // 3 ACT
+            println("  [step $step] $name(${args["path"]?.jsonPrimitive?.content ?: ""}) -&gt; ${result.lineSequence().first().take(70)}")
+            messages += buildJsonObject {                                              // 4 OBSERVE
+                put("role", "tool"); put("tool_call_id", call.jsonObject["id"]!!.jsonPrimitive.content); put("content", result)
+            }
+        }
+    }
+    return "Stopped after $MAX_STEPS steps without finishing."
+}
+
+fun main(args: Array&lt;String&gt;) {
+    if (API_KEY.isBlank()) { System.err.println("Set GROQ_API_KEY first (https://console.groq.com/keys)."); exitProcess(1) }
+    WORKSPACE.mkdirs()
+    File(WORKSPACE, "CartCalculator.kt").let { if (!it.exists()) it.writeText(SEED) }
+    val goal = args.joinToString(" ").ifBlank { DEFAULT_GOAL }
+    println("Agent ($MODEL)\nGoal: $goal\n")
+    println("\nReport: ${runAgent(goal)}")
+}</div>
+      <div class="prompt codey" data-lang="cs" data-id="l0-agent-cs" data-lab="Lab 0" data-label="C# · agent.cs">
+// Lab 0b · AGENT (C#)
+// An agent is a model working in a loop, with tools:
+//   1 GOAL -&gt; 2 PLAN (model picks a step) -&gt; 3 ACT (run a tool) -&gt; 4 OBSERVE (result back) -&gt; 5 DONE?
+//
+// Needs: .NET 10+ (no NuGet packages), GROQ_API_KEY
+// Run:   dotnet run agent.cs                    (default goal)
+//        dotnet run agent.cs -- "your own goal"
+//        (.NET 8/9: dotnet new console -n Agent, paste this file into Program.cs, dotnet run)
+// Tools only touch files inside ./workspace. A buggy CartCalculator.kt is created there on first run.
+using System.Text;
+using System.Text.Json.Nodes;
+
+var baseUrl = Environment.GetEnvironmentVariable("GROQ_BASE_URL") ?? "https://api.groq.com/openai/v1";
+var model = Environment.GetEnvironmentVariable("GROQ_MODEL") ?? "llama-3.3-70b-versatile";
+var apiKey = Environment.GetEnvironmentVariable("GROQ_API_KEY") ?? "";
+const int MaxSteps = 10;   // guardrail: an agent must always have a way to stop
+var workspace = Path.GetFullPath("workspace");
+if (apiKey == "") { Console.Error.WriteLine("Set GROQ_API_KEY first (https://console.groq.com/keys)."); return 1; }
+
+const string DefaultGoal = "CartCalculator.kt has a bug: total(listOf(10.0 to 2, 5.0 to 1), 10) should return 22.5. " +
+    "Find the root cause, fix it, then write FIX.md explaining the cause in two sentences.";
+const string Seed = """
+    // Cart total: sum of price * quantity, then apply a percent discount.
+    fun total(items: List&lt;Pair&lt;Double, Int&gt;&gt;, discountPercent: Int): Double {
+        var sum = 0.0
+        for ((price, qty) in items) sum += price + qty
+        return sum - sum * discountPercent / 100.0
+    }
+
+    """;
+const string SystemPrompt = "You are a coding agent for an Android team. Use the tools to inspect and change files " +
+    "in the workspace. Read a file before you change it. When the goal is met, stop calling " +
+    "tools and reply with a short report of what you changed.";
+
+var http = new HttpClient { Timeout = TimeSpan.FromSeconds(120) };
+http.DefaultRequestHeaders.Add("Authorization", $"Bearer {apiKey}");
+http.DefaultRequestHeaders.Add("User-Agent", "ai-android-lab/1.0");
+
+// ---------- tools: what the agent can DO ----------
+string SafePath(string path)
+{
+    var full = Path.GetFullPath(Path.Combine(workspace, path));
+    if (!full.StartsWith(workspace + Path.DirectorySeparatorChar)) throw new Exception("path is outside the workspace");
+    return full;
+}
+
+string ListFiles()
+{
+    var files = Directory.GetFiles(workspace, "*", SearchOption.AllDirectories).Select(f =&gt; Path.GetRelativePath(workspace, f));
+    return files.Any() ? string.Join("\n", files) : "(empty)";
+}
+
+string WriteFile(string path, string content)
+{
+    var full = SafePath(path);
+    Directory.CreateDirectory(Path.GetDirectoryName(full)!);
+    File.WriteAllText(full, content);
+    return $"wrote {content.Length} characters to {path}";
+}
+
+string RunTool(string name, JsonObject args)
+{
+    string Arg(string key) =&gt; args[key]?.GetValue&lt;string&gt;() ?? throw new Exception($"missing argument '{key}'");
+    try
+    {
+        return name switch
+        {
+            "list_files" =&gt; ListFiles(),
+            "read_file" =&gt; File.ReadAllText(SafePath(Arg("path"))),
+            "write_file" =&gt; WriteFile(Arg("path"), Arg("content")),
+            _ =&gt; $"ERROR: unknown tool {name}",
+        };
+    }
+    catch (Exception e) { return $"ERROR: {e.Message}"; }   // errors go back to the model, so it can correct itself
+}
+
+// Describe a tool in the JSON-schema format the model reads.
+JsonObject Tool(string name, string description, params (string Name, string Description)[] ps)
+{
+    var props = new JsonObject();
+    foreach (var p in ps) props[p.Name] = new JsonObject { ["type"] = "string", ["description"] = p.Description };
+    return new JsonObject
+    {
+        ["type"] = "function",
+        ["function"] = new JsonObject
+        {
+            ["name"] = name, ["description"] = description,
+            ["parameters"] = new JsonObject
+            {
+                ["type"] = "object", ["properties"] = props,
+                ["required"] = new JsonArray(ps.Select(p =&gt; (JsonNode)JsonValue.Create(p.Name)!).ToArray()),
+            },
+        },
+    };
+}
+
+var toolSpecs = new JsonArray(
+    Tool("list_files", "List all files in the workspace."),
+    Tool("read_file", "Read a text file from the workspace.", ("path", "Relative path, e.g. CartCalculator.kt")),
+    Tool("write_file", "Create or overwrite a text file in the workspace.",
+        ("path", "Relative path"), ("content", "The complete new file content")));
+
+// ---------- the model ----------
+JsonObject Chat(JsonArray messages, JsonArray tools)
+{
+    var body = new JsonObject
+    {
+        ["model"] = model, ["messages"] = messages.DeepClone(), ["tools"] = tools.DeepClone(), ["temperature"] = 0.2,
+    };
+    var response = http.PostAsync($"{baseUrl}/chat/completions",
+        new StringContent(body.ToJsonString(), Encoding.UTF8, "application/json")).Result;
+    var text = response.Content.ReadAsStringAsync().Result;
+    if (!response.IsSuccessStatusCode) throw new Exception($"API error {(int)response.StatusCode}: {text}");
+    return JsonNode.Parse(text)!["choices"]![0]!["message"]!.AsObject();
+}
+
+JsonObject Msg(string role, string content) =&gt; new() { ["role"] = role, ["content"] = content };
+
+// ---------- the agent loop ----------
+string RunAgent(string goal)
+{
+    var messages = new JsonArray(Msg("system", SystemPrompt), Msg("user", goal));                  // 1 GOAL
+    for (var step = 1; step &lt;= MaxSteps; step++)
+    {
+        var reply = Chat(messages, toolSpecs);                                                 // 2 PLAN
+        var content = reply["content"]?.GetValue&lt;string&gt;() ?? "";
+        var calls = reply["tool_calls"] as JsonArray ?? new JsonArray();
+        var assistant = Msg("assistant", content);
+        if (calls.Count &gt; 0) assistant["tool_calls"] = calls.DeepClone();
+        messages.Add(assistant);
+        if (calls.Count == 0) return content == "" ? "(no report)" : content;                  // 5 DONE
+
+        foreach (var call in calls)
+        {
+            var name = call!["function"]!["name"]!.GetValue&lt;string&gt;();
+            var argText = call["function"]!["arguments"]?.GetValue&lt;string&gt;();
+            var args = JsonNode.Parse(string.IsNullOrWhiteSpace(argText) ? "{}" : argText)!.AsObject();
+            var result = RunTool(name, args);                                                  // 3 ACT
+            var firstLine = result.Split('\n')[0];
+            Console.WriteLine($"  [step {step}] {name}({args["path"]}) -&gt; {firstLine[..Math.Min(70, firstLine.Length)]}");
+            messages.Add(new JsonObject                                                        // 4 OBSERVE
+            {
+                ["role"] = "tool", ["tool_call_id"] = call["id"]!.GetValue&lt;string&gt;(), ["content"] = result,
+            });
+        }
+    }
+    return $"Stopped after {MaxSteps} steps without finishing.";
+}
+
+Directory.CreateDirectory(workspace);
+var seedFile = Path.Combine(workspace, "CartCalculator.kt");
+if (!File.Exists(seedFile)) File.WriteAllText(seedFile, Seed);
+var goal = args.Length &gt; 0 ? string.Join(" ", args) : DefaultGoal;
+Console.WriteLine($"Agent ({model})\nGoal: {goal}\n");
+Console.WriteLine($"\nReport: {RunAgent(goal)}");
+return 0;</div>
+    </div>
+  </div>
+  <aside class="notes">The comments 1 GOAL … 5 DONE in the loop match the loop slide. Tool errors are returned to the model as text, not thrown: that is how agents recover from a wrong path. Tools are sandboxed to ./workspace.</aside>
+</section>
+<section class="slide" data-title="Lab 0c · Agentic AI">
+  <div class="head"><p class="eyebrow">Part 1 · Lab 0c · 20 min</p><h2>Agentic AI: agents, a workflow and humans</h2></div>
+  <div class="labgrid" style="grid-template-columns:600px 1fr">
+    <div style="display:flex;flex-direction:column;gap:24px"><div class="slist">
+      <div class="srow"><p class="k">1</p><p class="t">Delete <b>workspace</b> and run agentic AI. When the plan appears, type feedback once, then <b>y</b>.</p></div>
+      <div class="srow"><p class="k">2</p><p class="t">Approve the first write with <b>y</b>, deny the second with <b>n</b>. Watch the worker adapt.</p></div>
+      <div class="srow"><p class="k">3</p><p class="t">Read the <b>reviewer</b>: it opens the files itself instead of trusting the worker’s report.</p></div>
+      <div class="srow"><p class="k">4</p><p class="t">Discuss: which checkpoint would you keep on a real Android team, and which would you automate?</p></div>
+    </div>
+      <div class="donebar"><p class="dk">Done when</p><p>You can name the three agents, the workflow between them and the two human checkpoints.</p></div>
+    </div>
+    <div class="rcol l0code">
+      <div class="langtabs"><button class="ltab" data-set-lang="py">Python</button><button class="ltab" data-set-lang="kt">Kotlin</button><button class="ltab" data-set-lang="cs">C#</button><span class="runcmd" data-lang="py">python agentic_ai.py</span><span class="runcmd" data-lang="kt">./gradlew run -q --console=plain -Pmain=AgenticAiKt</span><span class="runcmd" data-lang="cs">dotnet run agentic_ai.cs</span></div>
+      <div class="prompt codey" data-lang="py" data-id="l0-agentic-py" data-lab="Lab 0" data-label="Python · agentic_ai.py">
+"""
+Lab 0c · AGENTIC AI (Python)
+A system built from agents and a workflow, with humans at the checkpoints that matter:
+
+  PLANNER (one model call) -&gt; HUMAN approves plan -&gt; WORKER agent (tools; HUMAN approves every write)
+      -&gt; REVIEWER agent (read-only tools) -&gt; APPROVED? done : back to WORKER with feedback (max 2 rounds)
+
+Needs:  Python 3.10+ (standard library only), GROQ_API_KEY (see chatbot.py)
+Run:    python agentic_ai.py                 (default goal, same as agent.py)
+        python agentic_ai.py "your own goal"
+"""
+import json
+import os
+import sys
+import urllib.error
+import urllib.request
+from pathlib import Path
+
+BASE_URL = os.environ.get("GROQ_BASE_URL", "https://api.groq.com/openai/v1")
+MODEL = os.environ.get("GROQ_MODEL", "llama-3.3-70b-versatile")
+API_KEY = os.environ.get("GROQ_API_KEY", "")
+MAX_STEPS = 10   # per agent run
+MAX_ROUNDS = 2   # worker -&gt; reviewer rounds
+WORKSPACE = Path("workspace").resolve()
+
+DEFAULT_GOAL = ("CartCalculator.kt has a bug: total(listOf(10.0 to 2, 5.0 to 1), 10) should return 22.5. "
+                "Find the root cause, fix it, then write FIX.md explaining the cause in two sentences.")
+
+SEED = """// Cart total: sum of price * quantity, then apply a percent discount.
+fun total(items: List&lt;Pair&lt;Double, Int&gt;&gt;, discountPercent: Int): Double {
+    var sum = 0.0
+    for ((price, qty) in items) sum += price + qty
+    return sum - sum * discountPercent / 100.0
+}
+"""
+
+PLANNER = ("You are the PLANNER. Turn the goal into a numbered plan of at most 5 short steps "
+           "for a coding agent that can list, read and write files. Reply with the plan only.")
+WORKER = ("You are the WORKER, a coding agent. Follow the approved plan using the tools. Read a file before "
+          "changing it. When done, stop calling tools and reply with a short report of what you changed.")
+REVIEWER = ("You are the REVIEWER. Use the read-only tools to check the workspace against the goal. "
+            "Do not trust the worker's report: read the files. Reply with exactly 'APPROVED' if the goal is met, "
+            "otherwise 'CHANGES:' followed by a short list of what must change.")
+
+
+# ---------- tools ----------
+def safe_path(path):
+    p = (WORKSPACE / path).resolve()
+    if not p.is_relative_to(WORKSPACE):
+        raise ValueError("path is outside the workspace")
+    return p
+
+
+def list_files():
+    return "\n".join(str(p.relative_to(WORKSPACE)) for p in WORKSPACE.rglob("*") if p.is_file()) or "(empty)"
+
+
+def read_file(path):
+    return safe_path(path).read_text(encoding="utf-8")
+
+
+def write_file(path, content):
+    # HUMAN CHECKPOINT: the agent proposes, a person decides
+    print(f"\n--- WORKER wants to write {path} ---\n{content}\n--- end ---")
+    if input("Allow this write? [y/n] ").strip().lower() != "y":
+        return "DENIED by the human reviewer. Do not retry the same change; explain or try another approach."
+    p = safe_path(path)
+    p.parent.mkdir(parents=True, exist_ok=True)
+    p.write_text(content, encoding="utf-8")
+    return f"wrote {len(content)} characters to {path}"
+
+
+TOOLS = {"list_files": list_files, "read_file": read_file, "write_file": write_file}
+
+
+def tool(name, description, **params):
+    return {"type": "function", "function": {"name": name, "description": description, "parameters": {
+        "type": "object", "properties": {k: {"type": "string", "description": v} for k, v in params.items()},
+        "required": list(params)}}}
+
+
+READ_TOOLS = [
+    tool("list_files", "List all files in the workspace."),
+    tool("read_file", "Read a text file from the workspace.", path="Relative path, e.g. CartCalculator.kt"),
+]
+ALL_TOOLS = READ_TOOLS + [tool("write_file", "Create or overwrite a text file in the workspace.",
+                               path="Relative path", content="The complete new file content")]
+
+
+def run_tool(name, args):
+    try:
+        return str(TOOLS[name](**args))
+    except Exception as e:
+        return f"ERROR: {e}"
+
+
+# ---------- model + agent loop (same loop as agent.py, now reusable per role) ----------
+def chat(messages, tools=None):
+    payload = {"model": MODEL, "messages": messages, "temperature": 0.2}
+    if tools:
+        payload["tools"] = tools
+    req = urllib.request.Request(BASE_URL + "/chat/completions", data=json.dumps(payload).encode(), headers={
+        "Authorization": "Bearer " + API_KEY, "Content-Type": "application/json", "User-Agent": "ai-android-lab/1.0"})
+    try:
+        with urllib.request.urlopen(req, timeout=120) as resp:
+            return json.load(resp)["choices"][0]["message"]
+    except urllib.error.HTTPError as e:
+        sys.exit(f"API error {e.code}: {e.read().decode()}")
+
+
+def run_agent(role, system, task, tools):
+    messages = [{"role": "system", "content": system}, {"role": "user", "content": task}]
+    for step in range(1, MAX_STEPS + 1):
+        msg = chat(messages, tools)
+        calls = msg.get("tool_calls") or []
+        messages.append({"role": "assistant", "content": msg.get("content") or "", **({"tool_calls": calls} if calls else {})})
+        if not calls:
+            return msg.get("content") or ""
+        for call in calls:
+            name = call["function"]["name"]
+            args = json.loads(call["function"]["arguments"] or "{}")
+            allowed = {t["function"]["name"] for t in tools}
+            result = run_tool(name, args) if name in allowed else f"ERROR: {name} is not allowed for {role}"
+            print(f"  [{role} {step}] {name}({args.get('path', '')}) -&gt; {result.splitlines()[0][:60] if result else ''}")
+            messages.append({"role": "tool", "tool_call_id": call["id"], "content": result})
+    return f"Stopped after {MAX_STEPS} steps without finishing."
+
+
+# ---------- the workflow ----------
+def main():
+    if not API_KEY:
+        sys.exit("Set GROQ_API_KEY first (https://console.groq.com/keys).")
+    WORKSPACE.mkdir(exist_ok=True)
+    if not (WORKSPACE / "CartCalculator.kt").exists():
+        (WORKSPACE / "CartCalculator.kt").write_text(SEED, encoding="utf-8")
+    goal = " ".join(sys.argv[1:]) or DEFAULT_GOAL
+    print(f"Agentic AI ({MODEL})\nGoal: {goal}\n")
+
+    # 1. PLANNER, then HUMAN CHECKPOINT on the plan
+    feedback = ""
+    while True:
+        plan = chat([{"role": "system", "content": PLANNER},
+                     {"role": "user", "content": goal + (f"\nHuman feedback on the last plan: {feedback}" if feedback else "")}])["content"]
+        print(f"[PLANNER]\n{plan}\n")
+        answer = input("Approve plan? [y = yes, n = stop, or type feedback] ").strip()
+        if answer.lower() == "y":
+            break
+        if answer.lower() == "n":
+            sys.exit("Stopped by human.")
+        feedback = answer
+
+    # 2. WORKER &lt;-&gt; REVIEWER rounds
+    review = ""
+    for rnd in range(1, MAX_ROUNDS + 1):
+        print(f"\n=== Round {rnd}: WORKER ===")
+        task = f"Goal: {goal}\n\nApproved plan:\n{plan}"
+        if review:
+            task += f"\n\nThe reviewer asked for these changes:\n{review}"
+        report = run_agent("worker", WORKER, task, ALL_TOOLS)
+        print(f"[WORKER report] {report}")
+
+        print(f"\n=== Round {rnd}: REVIEWER ===")
+        review = run_agent("reviewer", REVIEWER, f"Goal: {goal}\n\nWorker report: {report}", READ_TOOLS)
+        print(f"[REVIEWER] {review}")
+        if review.strip().upper().startswith("APPROVED"):
+            print("\nDone: the reviewer approved the result.")
+            return
+    print(f"\nNot approved after {MAX_ROUNDS} rounds. A human should take over from here.")
+
+
+if __name__ == "__main__":
+    main()</div>
+      <div class="prompt codey" data-lang="kt" data-id="l0-agentic-kt" data-lab="Lab 0" data-label="Kotlin · AgenticAi.kt">
+// Lab 0c · AGENTIC AI (Kotlin)
+// A system built from agents and a workflow, with humans at the checkpoints that matter:
+//
+//   PLANNER (one model call) -&gt; HUMAN approves plan -&gt; WORKER agent (tools; HUMAN approves every write)
+//     -&gt; REVIEWER agent (read-only tools) -&gt; APPROVED? done : back to WORKER with feedback (max 2 rounds)
+//
+// Needs: JDK 17+, kotlinx-serialization-json (see build.gradle.kts), GROQ_API_KEY
+// Run:   ./gradlew run -q --console=plain -Pmain=AgenticAiKt
+//        ./gradlew run -q --console=plain -Pmain=AgenticAiKt --args="your own goal"
+import java.io.File
+import java.net.URI
+import java.net.http.HttpClient
+import java.net.http.HttpRequest
+import java.net.http.HttpResponse
+import java.time.Duration
+import kotlin.system.exitProcess
+import kotlinx.serialization.json.*
+
+private val BASE_URL = System.getenv("GROQ_BASE_URL") ?: "https://api.groq.com/openai/v1"
+private val MODEL = System.getenv("GROQ_MODEL") ?: "llama-3.3-70b-versatile"
+private val API_KEY = System.getenv("GROQ_API_KEY") ?: ""
+private const val MAX_STEPS = 10   // per agent run
+private const val MAX_ROUNDS = 2   // worker -&gt; reviewer rounds
+private val WORKSPACE = File("workspace").canonicalFile
+private val http = HttpClient.newHttpClient()
+
+private const val DEFAULT_GOAL = "CartCalculator.kt has a bug: total(listOf(10.0 to 2, 5.0 to 1), 10) should return 22.5. " +
+    "Find the root cause, fix it, then write FIX.md explaining the cause in two sentences."
+
+private val SEED = """
+    |// Cart total: sum of price * quantity, then apply a percent discount.
+    |fun total(items: List&lt;Pair&lt;Double, Int&gt;&gt;, discountPercent: Int): Double {
+    |    var sum = 0.0
+    |    for ((price, qty) in items) sum += price + qty
+    |    return sum - sum * discountPercent / 100.0
+    |}
+    |""".trimMargin()
+
+private const val PLANNER = "You are the PLANNER. Turn the goal into a numbered plan of at most 5 short steps " +
+    "for a coding agent that can list, read and write files. Reply with the plan only."
+private const val WORKER = "You are the WORKER, a coding agent. Follow the approved plan using the tools. Read a file before " +
+    "changing it. When done, stop calling tools and reply with a short report of what you changed."
+private const val REVIEWER = "You are the REVIEWER. Use the read-only tools to check the workspace against the goal. " +
+    "Do not trust the worker's report: read the files. Reply with exactly 'APPROVED' if the goal is met, " +
+    "otherwise 'CHANGES:' followed by a short list of what must change."
+
+// ---------- tools ----------
+private fun safePath(path: String): File {
+    val f = File(WORKSPACE, path).canonicalFile
+    require(f.path.startsWith(WORKSPACE.path + File.separator)) { "path is outside the workspace" }
+    return f
+}
+
+private fun listFiles() = WORKSPACE.walkTopDown().filter { it.isFile }
+    .joinToString("\n") { it.relativeTo(WORKSPACE).path }.ifEmpty { "(empty)" }
+
+private fun writeFile(path: String, content: String): String {
+    // HUMAN CHECKPOINT: the agent proposes, a person decides
+    println("\n--- WORKER wants to write $path ---\n$content\n--- end ---")
+    print("Allow this write? [y/n] ")
+    if (readlnOrNull()?.trim()?.lowercase() != "y")
+        return "DENIED by the human reviewer. Do not retry the same change; explain or try another approach."
+    val f = safePath(path)
+    f.parentFile.mkdirs()
+    f.writeText(content)
+    return "wrote ${content.length} characters to $path"
+}
+
+private fun runTool(name: String, args: JsonObject): String = try {
+    fun arg(key: String) = args[key]?.jsonPrimitive?.content ?: error("missing argument '$key'")
+    when (name) {
+        "list_files" -&gt; listFiles()
+        "read_file" -&gt; safePath(arg("path")).readText()
+        "write_file" -&gt; writeFile(arg("path"), arg("content"))
+        else -&gt; "ERROR: unknown tool $name"
+    }
+} catch (e: Exception) {
+    "ERROR: ${e.message}"
+}
+
+private fun tool(name: String, description: String, vararg params: Pair&lt;String, String&gt;) = buildJsonObject {
+    put("type", "function")
+    putJsonObject("function") {
+        put("name", name)
+        put("description", description)
+        putJsonObject("parameters") {
+            put("type", "object")
+            putJsonObject("properties") {
+                params.forEach { (k, v) -&gt; putJsonObject(k) { put("type", "string"); put("description", v) } }
+            }
+            putJsonArray("required") { params.forEach { add(it.first) } }
+        }
+    }
+}
+
+private val READ_TOOLS = listOf(
+    tool("list_files", "List all files in the workspace."),
+    tool("read_file", "Read a text file from the workspace.", "path" to "Relative path, e.g. CartCalculator.kt"),
+)
+private val ALL_TOOLS = READ_TOOLS + tool("write_file", "Create or overwrite a text file in the workspace.",
+    "path" to "Relative path", "content" to "The complete new file content")
+
+// ---------- model + agent loop (same loop as Agent.kt, now reusable per role) ----------
+private fun chat(messages: List&lt;JsonObject&gt;, tools: List&lt;JsonObject&gt; = emptyList()): JsonObject {
+    val body = buildJsonObject {
+        put("model", MODEL); put("messages", JsonArray(messages)); put("temperature", 0.2)
+        if (tools.isNotEmpty()) put("tools", JsonArray(tools))
+    }
+    val request = HttpRequest.newBuilder(URI.create("$BASE_URL/chat/completions"))
+        .header("Authorization", "Bearer $API_KEY")
+        .header("Content-Type", "application/json")
+        .header("User-Agent", "ai-android-lab/1.0")
+        .timeout(Duration.ofSeconds(120))
+        .POST(HttpRequest.BodyPublishers.ofString(body.toString()))
+        .build()
+    val response = http.send(request, HttpResponse.BodyHandlers.ofString())
+    if (response.statusCode() != 200) {
+        System.err.println("API error ${response.statusCode()}: ${response.body()}"); exitProcess(1)
+    }
+    return Json.parseToJsonElement(response.body()).jsonObject["choices"]!!.jsonArray[0]
+        .jsonObject["message"]!!.jsonObject
+}
+
+private fun msg(role: String, content: String) = buildJsonObject { put("role", role); put("content", content) }
+private fun JsonObject.text() = this["content"]?.jsonPrimitive?.contentOrNull ?: ""
+
+private fun runAgent(role: String, system: String, task: String, tools: List&lt;JsonObject&gt;): String {
+    val allowed = tools.map { it["function"]!!.jsonObject["name"]!!.jsonPrimitive.content }.toSet()
+    val messages = mutableListOf(msg("system", system), msg("user", task))
+    for (step in 1..MAX_STEPS) {
+        val reply = chat(messages, tools)
+        val calls = (reply["tool_calls"] as? JsonArray).orEmpty()
+        messages += buildJsonObject {
+            put("role", "assistant"); put("content", reply.text())
+            if (calls.isNotEmpty()) put("tool_calls", JsonArray(calls))
+        }
+        if (calls.isEmpty()) return reply.text()
+        for (call in calls) {
+            val fn = call.jsonObject["function"]!!.jsonObject
+            val name = fn["name"]!!.jsonPrimitive.content
+            val argText = fn["arguments"]?.jsonPrimitive?.contentOrNull ?: "{}"
+            val args = Json.parseToJsonElement(argText.ifBlank { "{}" }).jsonObject
+            val result = if (name in allowed) runTool(name, args) else "ERROR: $name is not allowed for $role"
+            println("  [$role $step] $name(${args["path"]?.jsonPrimitive?.content ?: ""}) -&gt; ${result.lineSequence().first().take(60)}")
+            messages += buildJsonObject {
+                put("role", "tool"); put("tool_call_id", call.jsonObject["id"]!!.jsonPrimitive.content); put("content", result)
+            }
+        }
+    }
+    return "Stopped after $MAX_STEPS steps without finishing."
+}
+
+// ---------- the workflow ----------
+fun main(args: Array&lt;String&gt;) {
+    if (API_KEY.isBlank()) { System.err.println("Set GROQ_API_KEY first (https://console.groq.com/keys)."); exitProcess(1) }
+    WORKSPACE.mkdirs()
+    File(WORKSPACE, "CartCalculator.kt").let { if (!it.exists()) it.writeText(SEED) }
+    val goal = args.joinToString(" ").ifBlank { DEFAULT_GOAL }
+    println("Agentic AI ($MODEL)\nGoal: $goal\n")
+
+    // 1. PLANNER, then HUMAN CHECKPOINT on the plan
+    var feedback = ""
+    var plan: String
+    while (true) {
+        val ask = goal + if (feedback.isNotEmpty()) "\nHuman feedback on the last plan: $feedback" else ""
+        plan = chat(listOf(msg("system", PLANNER), msg("user", ask))).text()
+        println("[PLANNER]\n$plan\n")
+        print("Approve plan? [y = yes, n = stop, or type feedback] ")
+        val answer = readlnOrNull()?.trim() ?: "n"
+        if (answer.lowercase() == "y") break
+        if (answer.lowercase() == "n") { println("Stopped by human."); return }
+        feedback = answer
+    }
+
+    // 2. WORKER &lt;-&gt; REVIEWER rounds
+    var review = ""
+    for (round in 1..MAX_ROUNDS) {
+        println("\n=== Round $round: WORKER ===")
+        var task = "Goal: $goal\n\nApproved plan:\n$plan"
+        if (review.isNotEmpty()) task += "\n\nThe reviewer asked for these changes:\n$review"
+        val report = runAgent("worker", WORKER, task, ALL_TOOLS)
+        println("[WORKER report] $report")
+
+        println("\n=== Round $round: REVIEWER ===")
+        review = runAgent("reviewer", REVIEWER, "Goal: $goal\n\nWorker report: $report", READ_TOOLS)
+        println("[REVIEWER] $review")
+        if (review.trim().uppercase().startsWith("APPROVED")) {
+            println("\nDone: the reviewer approved the result."); return
+        }
+    }
+    println("\nNot approved after $MAX_ROUNDS rounds. A human should take over from here.")
+}</div>
+      <div class="prompt codey" data-lang="cs" data-id="l0-agentic-cs" data-lab="Lab 0" data-label="C# · agentic_ai.cs">
+// Lab 0c · AGENTIC AI (C#)
+// A system built from agents and a workflow, with humans at the checkpoints that matter:
+//
+//   PLANNER (one model call) -&gt; HUMAN approves plan -&gt; WORKER agent (tools; HUMAN approves every write)
+//     -&gt; REVIEWER agent (read-only tools) -&gt; APPROVED? done : back to WORKER with feedback (max 2 rounds)
+//
+// Needs: .NET 10+ (no NuGet packages), GROQ_API_KEY
+// Run:   dotnet run agentic_ai.cs                    (default goal)
+//        dotnet run agentic_ai.cs -- "your own goal"
+//        (.NET 8/9: dotnet new console -n AgenticAi, paste this file into Program.cs, dotnet run)
+using System.Text;
+using System.Text.Json.Nodes;
+
+var baseUrl = Environment.GetEnvironmentVariable("GROQ_BASE_URL") ?? "https://api.groq.com/openai/v1";
+var model = Environment.GetEnvironmentVariable("GROQ_MODEL") ?? "llama-3.3-70b-versatile";
+var apiKey = Environment.GetEnvironmentVariable("GROQ_API_KEY") ?? "";
+const int MaxSteps = 10;   // per agent run
+const int MaxRounds = 2;   // worker -&gt; reviewer rounds
+var workspace = Path.GetFullPath("workspace");
+if (apiKey == "") { Console.Error.WriteLine("Set GROQ_API_KEY first (https://console.groq.com/keys)."); return 1; }
+
+const string DefaultGoal = "CartCalculator.kt has a bug: total(listOf(10.0 to 2, 5.0 to 1), 10) should return 22.5. " +
+    "Find the root cause, fix it, then write FIX.md explaining the cause in two sentences.";
+const string Seed = """
+    // Cart total: sum of price * quantity, then apply a percent discount.
+    fun total(items: List&lt;Pair&lt;Double, Int&gt;&gt;, discountPercent: Int): Double {
+        var sum = 0.0
+        for ((price, qty) in items) sum += price + qty
+        return sum - sum * discountPercent / 100.0
+    }
+
+    """;
+const string Planner = "You are the PLANNER. Turn the goal into a numbered plan of at most 5 short steps " +
+    "for a coding agent that can list, read and write files. Reply with the plan only.";
+const string Worker = "You are the WORKER, a coding agent. Follow the approved plan using the tools. Read a file before " +
+    "changing it. When done, stop calling tools and reply with a short report of what you changed.";
+const string Reviewer = "You are the REVIEWER. Use the read-only tools to check the workspace against the goal. " +
+    "Do not trust the worker's report: read the files. Reply with exactly 'APPROVED' if the goal is met, " +
+    "otherwise 'CHANGES:' followed by a short list of what must change.";
+
+var http = new HttpClient { Timeout = TimeSpan.FromSeconds(120) };
+http.DefaultRequestHeaders.Add("Authorization", $"Bearer {apiKey}");
+http.DefaultRequestHeaders.Add("User-Agent", "ai-android-lab/1.0");
+
+// ---------- tools ----------
+string SafePath(string path)
+{
+    var full = Path.GetFullPath(Path.Combine(workspace, path));
+    if (!full.StartsWith(workspace + Path.DirectorySeparatorChar)) throw new Exception("path is outside the workspace");
+    return full;
+}
+
+string ListFiles()
+{
+    var files = Directory.GetFiles(workspace, "*", SearchOption.AllDirectories).Select(f =&gt; Path.GetRelativePath(workspace, f));
+    return files.Any() ? string.Join("\n", files) : "(empty)";
+}
+
+string WriteFile(string path, string content)
+{
+    // HUMAN CHECKPOINT: the agent proposes, a person decides
+    Console.WriteLine($"\n--- WORKER wants to write {path} ---\n{content}\n--- end ---");
+    Console.Write("Allow this write? [y/n] ");
+    if (Console.ReadLine()?.Trim().ToLower() != "y")
+        return "DENIED by the human reviewer. Do not retry the same change; explain or try another approach.";
+    var full = SafePath(path);
+    Directory.CreateDirectory(Path.GetDirectoryName(full)!);
+    File.WriteAllText(full, content);
+    return $"wrote {content.Length} characters to {path}";
+}
+
+string RunTool(string name, JsonObject args)
+{
+    string Arg(string key) =&gt; args[key]?.GetValue&lt;string&gt;() ?? throw new Exception($"missing argument '{key}'");
+    try
+    {
+        return name switch
+        {
+            "list_files" =&gt; ListFiles(),
+            "read_file" =&gt; File.ReadAllText(SafePath(Arg("path"))),
+            "write_file" =&gt; WriteFile(Arg("path"), Arg("content")),
+            _ =&gt; $"ERROR: unknown tool {name}",
+        };
+    }
+    catch (Exception e) { return $"ERROR: {e.Message}"; }
+}
+
+JsonObject Tool(string name, string description, params (string Name, string Description)[] ps)
+{
+    var props = new JsonObject();
+    foreach (var p in ps) props[p.Name] = new JsonObject { ["type"] = "string", ["description"] = p.Description };
+    return new JsonObject
+    {
+        ["type"] = "function",
+        ["function"] = new JsonObject
+        {
+            ["name"] = name, ["description"] = description,
+            ["parameters"] = new JsonObject
+            {
+                ["type"] = "object", ["properties"] = props,
+                ["required"] = new JsonArray(ps.Select(p =&gt; (JsonNode)JsonValue.Create(p.Name)!).ToArray()),
+            },
+        },
+    };
+}
+
+var readTools = new JsonArray(
+    Tool("list_files", "List all files in the workspace."),
+    Tool("read_file", "Read a text file from the workspace.", ("path", "Relative path, e.g. CartCalculator.kt")));
+var allTools = readTools.DeepClone().AsArray();
+allTools.Add(Tool("write_file", "Create or overwrite a text file in the workspace.",
+    ("path", "Relative path"), ("content", "The complete new file content")));
+
+// ---------- model + agent loop (same loop as agent.cs, now reusable per role) ----------
+JsonObject Chat(JsonArray messages, JsonArray? tools = null)
+{
+    var body = new JsonObject { ["model"] = model, ["messages"] = messages.DeepClone(), ["temperature"] = 0.2 };
+    if (tools is { Count: &gt; 0 }) body["tools"] = tools.DeepClone();
+    var response = http.PostAsync($"{baseUrl}/chat/completions",
+        new StringContent(body.ToJsonString(), Encoding.UTF8, "application/json")).Result;
+    var text = response.Content.ReadAsStringAsync().Result;
+    if (!response.IsSuccessStatusCode) throw new Exception($"API error {(int)response.StatusCode}: {text}");
+    return JsonNode.Parse(text)!["choices"]![0]!["message"]!.AsObject();
+}
+
+JsonObject Msg(string role, string content) =&gt; new() { ["role"] = role, ["content"] = content };
+string TextOf(JsonObject reply) =&gt; reply["content"]?.GetValue&lt;string&gt;() ?? "";
+
+string RunAgent(string role, string system, string task, JsonArray tools)
+{
+    var allowed = tools.Select(t =&gt; t!["function"]!["name"]!.GetValue&lt;string&gt;()).ToHashSet();
+    var messages = new JsonArray(Msg("system", system), Msg("user", task));
+    for (var step = 1; step &lt;= MaxSteps; step++)
+    {
+        var reply = Chat(messages, tools);
+        var calls = reply["tool_calls"] as JsonArray ?? new JsonArray();
+        var assistant = Msg("assistant", TextOf(reply));
+        if (calls.Count &gt; 0) assistant["tool_calls"] = calls.DeepClone();
+        messages.Add(assistant);
+        if (calls.Count == 0) return TextOf(reply);
+
+        foreach (var call in calls)
+        {
+            var name = call!["function"]!["name"]!.GetValue&lt;string&gt;();
+            var argText = call["function"]!["arguments"]?.GetValue&lt;string&gt;();
+            var args = JsonNode.Parse(string.IsNullOrWhiteSpace(argText) ? "{}" : argText)!.AsObject();
+            var result = allowed.Contains(name) ? RunTool(name, args) : $"ERROR: {name} is not allowed for {role}";
+            var firstLine = result.Split('\n')[0];
+            Console.WriteLine($"  [{role} {step}] {name}({args["path"]}) -&gt; {firstLine[..Math.Min(60, firstLine.Length)]}");
+            messages.Add(new JsonObject
+            {
+                ["role"] = "tool", ["tool_call_id"] = call["id"]!.GetValue&lt;string&gt;(), ["content"] = result,
+            });
+        }
+    }
+    return $"Stopped after {MaxSteps} steps without finishing.";
+}
+
+// ---------- the workflow ----------
+Directory.CreateDirectory(workspace);
+var seedFile = Path.Combine(workspace, "CartCalculator.kt");
+if (!File.Exists(seedFile)) File.WriteAllText(seedFile, Seed);
+var goal = args.Length &gt; 0 ? string.Join(" ", args) : DefaultGoal;
+Console.WriteLine($"Agentic AI ({model})\nGoal: {goal}\n");
+
+// 1. PLANNER, then HUMAN CHECKPOINT on the plan
+var feedback = "";
+string plan;
+while (true)
+{
+    var ask = goal + (feedback != "" ? $"\nHuman feedback on the last plan: {feedback}" : "");
+    plan = TextOf(Chat(new JsonArray(Msg("system", Planner), Msg("user", ask))));
+    Console.WriteLine($"[PLANNER]\n{plan}\n");
+    Console.Write("Approve plan? [y = yes, n = stop, or type feedback] ");
+    var answer = Console.ReadLine()?.Trim() ?? "n";
+    if (answer.ToLower() == "y") break;
+    if (answer.ToLower() == "n") { Console.WriteLine("Stopped by human."); return 0; }
+    feedback = answer;
+}
+
+// 2. WORKER &lt;-&gt; REVIEWER rounds
+var review = "";
+for (var round = 1; round &lt;= MaxRounds; round++)
+{
+    Console.WriteLine($"\n=== Round {round}: WORKER ===");
+    var task = $"Goal: {goal}\n\nApproved plan:\n{plan}";
+    if (review != "") task += $"\n\nThe reviewer asked for these changes:\n{review}";
+    var report = RunAgent("worker", Worker, task, allTools);
+    Console.WriteLine($"[WORKER report] {report}");
+
+    Console.WriteLine($"\n=== Round {round}: REVIEWER ===");
+    review = RunAgent("reviewer", Reviewer, $"Goal: {goal}\n\nWorker report: {report}", readTools);
+    Console.WriteLine($"[REVIEWER] {review}");
+    if (review.Trim().ToUpper().StartsWith("APPROVED"))
+    {
+        Console.WriteLine("\nDone: the reviewer approved the result.");
+        return 0;
+    }
+}
+Console.WriteLine($"\nNot approved after {MaxRounds} rounds. A human should take over from here.");
+return 0;</div>
+    </div>
+  </div>
+  <aside class="notes">Planner is a single model call (no tools), worker is the 0b agent, reviewer is the same loop with read-only tools. The workflow around them is ordinary code: that is the difference between agentic AI and one big agent. MAX_ROUNDS stops the worker/reviewer ping-pong.</aside>
 </section>
 
 <section class="slide" data-title="Workflow vs agent">
@@ -670,9 +1943,10 @@ Keep it under 40 lines. Include a "Never" list from mistakes we hit today.</div>
 
 <!-- ================= AGENT BUILD TRACK ================= -->
 <section class="slide dark" data-title="Agent build track" style="gap:28px">
-  <div class="head"><p class="eyebrow">Part 3 · Agent build track · open “Tasks” in the top bar</p><h2>Eight levels, from hello-world MCP to hosted agents</h2></div>
+  <div class="head"><p class="eyebrow">Part 3 · Agent build track · open “Tasks” in the top bar</p><h2>From your first chatbot to hosted agents</h2></div>
   <table class="tight" style="background:var(--navy2)">
     <tr><th style="width:110px">Level</th><th style="width:720px">Build</th><th style="width:560px">With</th><th>Time</th></tr>
+    <tr><td><b style="color:#3DDC84">L0</b></td><td style="color:#C9D6E3"><b style="color:#F6F5F0">Chatbot → agent → agentic AI</b> (Part 1 Lab 0)</td><td style="color:#C9D6E3">Python · Kotlin · C# · Groq</td><td style="color:#C9D6E3">45 min</td></tr>
     <tr><td><b style="color:#3DDC84">A0</b></td><td style="color:#C9D6E3"><b style="color:#F6F5F0">Hello-world MCP server</b> + Groq chatbot</td><td style="color:#C9D6E3">MCP · Groq · Claude Code</td><td style="color:#C9D6E3">25 min</td></tr>
     <tr><td style="color:#F6F5F0"><b style="color:#3DDC84">A1</b></td><td style="color:#C9D6E3"><b style="color:#F6F5F0">Reviewer subagent</b> in your IDE, no code</td><td style="color:#C9D6E3">Claude Code · Cursor · Antigravity</td><td style="color:#C9D6E3">20 min</td></tr>
     <tr><td><b style="color:#3DDC84">A2</b></td><td style="color:#C9D6E3"><b style="color:#F6F5F0">Build-doctor agent</b> with safe Gradle tools</td><td style="color:#C9D6E3">LangChain · local or cloud model</td><td style="color:#C9D6E3">30 min</td></tr>
@@ -1582,6 +2856,37 @@ fun main() = runBlocking {
     process.destroy()   // stop the MCP server when the chat ends
 }
 </script>
+<script type="text/plain" id="code-l0-gradle" data-file="build.gradle.kts">
+// Lab 0 · Chatbot, agent and agentic AI in Kotlin (JDK 17+)
+// Run one program:   ./gradlew run -q --console=plain -Pmain=ChatbotKt
+//                    ./gradlew run -q --console=plain -Pmain=AgentKt
+//                    ./gradlew run -q --console=plain -Pmain=AgenticAiKt
+plugins {
+    kotlin("jvm") version "2.3.20"
+    application
+}
+
+repositories { mavenCentral() }
+
+dependencies {
+    // JSON only. HTTP uses the JDK's built-in HttpClient.
+    implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.9.0")
+}
+
+kotlin { jvmToolchain(17) }
+
+application {
+    mainClass.set(providers.gradleProperty("main").getOrElse("ChatbotKt"))
+}
+
+tasks.named<JavaExec>("run") {
+    standardInput = System.`in`              // lets the programs read what you type
+    workingDir = project.projectDir           // ./workspace is created next to this file
+}
+</script>
+<script type="text/plain" id="code-l0-settings" data-file="settings.gradle.kts">
+rootProject.name = "lab0-kotlin"
+</script>
 <script type="text/plain" id="code-a2" data-file="a2_build_doctor.py">
 # Task A2 · Build-doctor agent (LangChain create_agent)
 # pip install -U langchain langchain-openai langchain-anthropic
@@ -2089,7 +3394,34 @@ Never edit files. If nothing is wrong, say so in one line.
       'cp .claude/agents/android-reviewer.md .agents/agents/android-reviewer.md\n'+
       'echo "Installed android-reviewer for Claude Code, Cursor and Antigravity"\n';
   }
+  /* ---------- Lab 0 language tabs ---------- */
+  var K_LANG = 'aiAndroidLab.lab0Lang';
+  function setLang(l){
+    document.querySelectorAll('[data-set-lang]').forEach(function(b){ b.classList.toggle('on', b.dataset.setLang===l); });
+    document.querySelectorAll('[data-lang]').forEach(function(el){ el.classList.toggle('lhide', el.dataset.lang!==l); });
+    try { localStorage.setItem(K_LANG, l); } catch(e){}
+  }
+  document.querySelectorAll('[data-set-lang]').forEach(function(b){ b.addEventListener('click', function(e){ e.stopPropagation(); setLang(b.dataset.setLang); }); });
+  (function(){ var l='py'; try { l = localStorage.getItem(K_LANG) || 'py'; } catch(e){} setLang(l); })();
+  function promptCode(id){ var r = PROMPTS.filter(function(p){ return p.id===id; })[0]; return r ? r.original : ''; }
+  function l0code(key, lang, file, label){ return {file:file, label:label, text:function(){ return promptCode('l0-'+key+'-'+lang); }}; }
+
   var TASKS = [
+    {id:'l0', lv:'L0', title:'Chatbot → agent → agentic AI', time:'45 min · Python, Kotlin or C# · warm-up', tools:'Groq (or any OpenAI-compatible server) · plain HTTP, no SDK',
+     goal:'Build the three things on the “What is an agent” slide, in the language you know best: a chatbot (one call per message), an agent (model + tools + loop) and an agentic system (planner, worker and reviewer agents in a workflow, with human checkpoints). All three get the same goal: fix the bug in CartCalculator.kt.',
+     steps:['Get a free key at console.groq.com/keys and set GROQ_API_KEY.',
+            'Python: save the .py files in one folder. Kotlin: create a folder with build.gradle.kts, settings.gradle.kts and src/main/kotlin/*.kt (or open labs/l0/kotlin from the repo, wrapper included). C#: save the .cs files; .NET 10 runs them directly.',
+            'Run the chatbot. Ask it to write a discount function, then to run it. Notice it cannot act.',
+            'Run the agent. Map each [step] line to plan → act → observe → done, then check FIX.md.',
+            'Run it again with MAX_STEPS = 2 (delete workspace first) and see the guardrail stop it.',
+            'Delete workspace and run agentic AI. Give feedback on the plan once, approve one write, deny one.',
+            'Write down which human checkpoint you would keep in our team and which you would automate.'],
+     code:[l0code('chat','py','chatbot.py','Python · chatbot.py'), l0code('agent','py','agent.py','Python · agent.py'), l0code('agentic','py','agentic_ai.py','Python · agentic_ai.py'),
+           {id:'code-l0-gradle', label:'Kotlin · build.gradle.kts'}, {id:'code-l0-settings', label:'Kotlin · settings.gradle.kts'},
+           l0code('chat','kt','Chatbot.kt','Kotlin · src/main/kotlin/Chatbot.kt'), l0code('agent','kt','Agent.kt','Kotlin · src/main/kotlin/Agent.kt'), l0code('agentic','kt','AgenticAi.kt','Kotlin · src/main/kotlin/AgenticAi.kt'),
+           l0code('chat','cs','chatbot.cs','C# · chatbot.cs'), l0code('agent','cs','agent.cs','C# · agent.cs'), l0code('agentic','cs','agentic_ai.cs','C# · agentic_ai.cs')],
+     done:'The agent fixes CartCalculator.kt on its own, and in the agentic version you approved the plan and saw the reviewer check the files.'},
+
     {id:'a0', lv:'A0', title:'Hello-world MCP server + Groq chatbot', time:'25 min · Python · warm-up', tools:'MCP · Groq · Claude Code',
      goal:'Learn MCP in its simplest form: write a server with three tools, call it from code and from Claude Code, then build a Groq chatbot that uses those tools. The loop in groq_mcp_chatbot.py (ask model → it requests a tool → run it → send result back) is the core of every agent.',
      steps:['pip install "mcp>=2" groq   and get a free key at console.groq.com/keys, then set GROQ_API_KEY.',
