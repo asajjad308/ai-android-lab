@@ -20,7 +20,8 @@ object Groq {
     // Change with the GROQ_MODEL environment variable. Current models: https://console.groq.com/docs/models
     val model: String = System.getenv("GROQ_MODEL") ?: "llama-3.3-70b-versatile"
 
-    private const val URL = "https://api.groq.com/openai/v1/chat/completions"
+    // Any OpenAI-compatible server works: set GROQ_BASE_URL, e.g. http://localhost:8080/v1 for a local llama-server
+    private val URL = (System.getenv("GROQ_BASE_URL") ?: "https://api.groq.com/openai/v1").trimEnd('/') + "/chat/completions"
     private val http = HttpClient.newHttpClient()
     private val key: String by lazy {
         System.getenv("GROQ_API_KEY") ?: run {

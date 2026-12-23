@@ -2,6 +2,17 @@
 
 Skills, subagents, prompts and lab code from the **AI Android Lab** workshop (`docs/AI Android Lab.html`).
 
+## Guides
+
+| Guide | What it covers |
+|---|---|
+| [Lab 0: chatbot, agent, agentic AI](docs/lab0-chatbot-agent-agentic.md) | Setup, run commands and steps in Python, Kotlin and C# |
+| [MCP servers and clients](docs/mcp-servers.md) | Hello-world MCP in Python, Kotlin and C#, and connecting to Claude Code |
+| [Local LLM on macOS](docs/local-llm-macos.md) | Run a small Hugging Face model on a Mac and connect the labs to it |
+| [Skills and subagents](docs/skills-and-agents.md) | The 6 skills, the reviewer subagent, installing them, writing new ones |
+| [Getting more out of Claude Code](docs/improve-claude-code.md) | AGENTS.md, skills, connectors, permissions, hooks, memory |
+| [Prompt library](prompts/PROMPTS.md) | Every prompt from the workshop |
+
 ## Layout
 
 ```
@@ -14,6 +25,8 @@ prompts/PROMPTS.md               Every prompt from the workshop, grouped by lab
 labs/l0/{python,kotlin,csharp}   Lab 0: chatbot → agent → agentic AI in three languages
 labs/a0 … a7                     Agent build track code (Python)
 labs/a0-kotlin                   Kotlin version of A0 (MCP server + Groq chatbot)
+labs/a0-csharp                   C# MCP server + client
+docs/*.md                        Guides (see above)
 docs/AI Android Lab.html         The workshop deck
 ```
 
